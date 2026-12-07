@@ -1,6 +1,6 @@
 {
     "KPackageStructure": "Plasma/Applet",
-    "X-Plasma-API-Minimum-Version": "6.4",
+    "X-Plasma-API-Minimum-Version": "6.3",
     "KPlugin": {
         "Authors": [
             {

@@ -38,8 +38,8 @@ Open an issue before a large change, a new dependency, or a change to how clanke
 | [betteralign](https://github.com/dkorunic/betteralign) | Struct alignment |
 | [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) | Vulnerability checks |
 | [mockery](https://vektra.github.io/mockery/) v3 | Regenerating mocks after an interface changes |
-| Qt 6 `qmllint` and `qmltestrunner` in `/usr/lib/qt6/bin` | Linting and testing the widget's QML. Arch packages them in `qt6-declarative` |
-| KDE Plasma 6.4 or later with a systemd user session | Installing and running the widget |
+| Qt 6 `qmllint` and `qmltestrunner` in `/usr/lib/qt6/bin` | Linting and testing the widget's QML. Arch packages them in `qt6-declarative`, and Debian and Ubuntu in `qt6-declarative-dev-tools` and `qml6-module-qttest` |
+| KDE Plasma 6.3 or later with a systemd user session | Installing and running the widget |
 | `plasmoidviewer` from Plasma's SDK | Optional. Viewing the widget outside a panel |
 | [Hugo](https://gohugo.io/installation/) 0.146.0 or later | Previewing the documentation site |
 | [GoReleaser](https://goreleaser.com/install/) | Optional. Building the release packages locally |

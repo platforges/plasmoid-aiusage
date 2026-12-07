@@ -37,7 +37,7 @@ Clanker Watch is a KDE Plasma widget that shows usage limits for Claude Code and
 
 ## Installation
 
-Requirements: KDE Plasma 6.4 or later, a systemd user session, and a Claude Code or Codex CLI subscription login. Codex uses its file-backed ChatGPT login. Linux on `amd64` or `arm64`.
+Requirements: KDE Plasma 6.3 or later, a systemd user session, and a Claude Code or Codex CLI subscription login. Codex uses its file-backed ChatGPT login. Linux on `amd64` or `arm64`.
 
 ### Release packages
 

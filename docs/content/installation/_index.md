@@ -8,7 +8,7 @@ weight: 2
 
 | Requirement | Detail |
 | --- | --- |
-| KDE Plasma | 6.4 or later. The widget declares Plasma API 6.4 as its minimum. |
+| KDE Plasma | 6.3 or later. The widget declares Plasma API 6.3 as its minimum. |
 | systemd user session | The daemon runs as a systemd user unit that D-Bus starts on demand. |
 | Provider login | A Claude Code subscription login or a file-backed ChatGPT login in the Codex CLI. See [Codex setup](/configuration/#codex). |
 | Architecture | Linux on `amd64` or `arm64`. |

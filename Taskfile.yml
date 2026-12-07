@@ -109,12 +109,11 @@ tasks:
 
   qmltest:
     desc: "Test the widget's QML logic with the Qt 6 qmltestrunner"
-    # An address nothing listens on keeps the tests from reaching a real daemon
-    # or starting one through D-Bus activation.
-    env:
-      DBUS_SESSION_BUS_ADDRESS: unix:path=/nonexistent
+    # A private bus without activatable services keeps the tests from reaching
+    # a real daemon or starting one, and still answers every call. Without a
+    # bus, calls never finish.
     cmds:
-      - "{{.QMLTESTRUNNER}} -platform offscreen -input test/qml"
+      - dbus-run-session --config-file=test/qml/bus.conf -- {{.QMLTESTRUNNER}} -platform offscreen -input test/qml
 
   policy-check:
     desc: "Fail on token refresh code and on bus names that disagree"
@@ -124,7 +123,7 @@ tasks:
           echo "policy-check: token refresh code is not allowed" >&2; exit 1
         fi
       - |
-        for f in internal/bus/service.go plasmoid/contents/ui/UsageModel.qml plasmoid/contents/ui/ConfigGeneral.qml \
+        for f in internal/bus/service.go plasmoid/contents/ui/Daemon.qml \
                  build/package/systemd/clankerwatch.service \
                  build/package/dbus/{{.BUS_NAME}}.service; do
           grep -q '{{.BUS_NAME}}' "$f" || { echo "policy-check: bus name mismatch in $f" >&2; exit 1; }

@@ -4,15 +4,11 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import org.kde.plasma.workspace.dbus as DBus
 
 // Owns the D-Bus connection to the clankerwatch daemon and turns its snapshot
 // into display-ready values. Every view binds to this object only.
 QtObject {
     id: model
-
-    readonly property string busName: "com.nickfedor.ClankerWatch1"
-    readonly property string objectPath: "/com/nickfedor/ClankerWatch1"
 
     property var snapshot: null
     property string lastJson: ""
@@ -29,7 +25,7 @@ QtObject {
     readonly property string title: codexSnapshot ? i18n("Claude and Codex usage") : i18n("Claude usage")
     readonly property string usageUrl: showingCodex ? "https://chatgpt.com/codex/settings/usage" : "https://claude.ai/settings/usage"
 
-    readonly property bool serviceRunning: watcher.registered
+    readonly property bool serviceRunning: daemon.running
     readonly property string status: !serviceRunning ? "not_running" : (current ? current.status : "starting")
     readonly property bool hasData: current !== null && current.fetchedAtMs > 0
     readonly property double ageMs: hasData ? Math.max(0, now - current.fetchedAtMs) : 0
@@ -252,9 +248,7 @@ QtObject {
     }
 
     function readSnapshot() {
-        const raw = props.properties.Snapshot;
-        // GetAll delivers a wrapped string and PropertiesChanged a plain one.
-        const json = raw === undefined || raw === null ? "" : String(raw);
+        const json = daemon.json;
         if (json === "" || json === lastJson) {
             return;
         }
@@ -274,8 +268,7 @@ QtObject {
     // call also starts the daemon through D-Bus activation when it is down.
     function requestRefresh() {
         now = Date.now();
-        DBus.SessionBus.asyncCall({ service: busName, path: objectPath, iface: busName, member: "Refresh" },
-            () => {}, reply => console.warn("clankerwatch: Refresh failed:", reply.error.message));
+        daemon.call("Refresh", [], () => {}, reply => console.warn("clankerwatch: Refresh failed:", reply.error.message));
     }
 
     function refreshIfAllowed() {
@@ -289,24 +282,9 @@ QtObject {
         }
     }
 
-    readonly property DBus.Properties props: DBus.Properties {
-        busType: DBus.BusType.Session
-        service: model.busName
-        path: model.objectPath
-        iface: model.busName
-        onPropertiesChanged: model.readSnapshot()
-        onRefreshed: model.readSnapshot()
-    }
-
-    // The property binding does not re-read after a daemon restart on its own.
-    readonly property DBus.DBusServiceWatcher watcher: DBus.DBusServiceWatcher {
-        busType: DBus.BusType.Session
-        watchedService: model.busName
-        onRegisteredChanged: {
-            if (registered) {
-                model.props.updateAll();
-            }
-        }
+    readonly property Daemon daemon: Daemon {
+        propertyName: "Snapshot"
+        onJsonChanged: model.readSnapshot()
     }
 
     readonly property Timer ticker: Timer {

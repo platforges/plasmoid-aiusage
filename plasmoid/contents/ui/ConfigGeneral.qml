@@ -8,7 +8,6 @@ import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kcmutils as KCM
 import org.kde.kirigami as Kirigami
-import org.kde.plasma.workspace.dbus as DBus
 
 // Settings page. The daemon owns the settings file, so this page reads the
 // daemon's Settings property and sends changes with SetSettings. Plasma's
@@ -17,16 +16,13 @@ import org.kde.plasma.workspace.dbus as DBus
 KCM.SimpleKCM {
     id: page
 
-    readonly property string busName: "com.nickfedor.ClankerWatch1"
-    readonly property string objectPath: "/com/nickfedor/ClankerWatch1"
-
     // The daemon's Settings property, or null before it arrives.
     property var settings: null
     property string lastJson: ""
     property string errorText: ""
     property bool saving: false
 
-    readonly property bool running: watcher.registered
+    readonly property bool running: daemon.running
     readonly property bool editable: running && settings !== null && settings.editable
     readonly property var patch: buildPatch()
     readonly property string thresholdError: notifyEnabled.checked ? validateThresholds(thresholdsField.text) : ""
@@ -132,9 +128,7 @@ KCM.SimpleKCM {
     }
 
     function readSettings() {
-        const raw = props.properties.Settings;
-        // GetAll delivers a wrapped string and PropertiesChanged a plain one.
-        const json = raw === undefined || raw === null ? "" : String(raw);
+        const json = daemon.json;
         if (json === "" || json === lastJson) {
             return;
         }
@@ -164,15 +158,7 @@ KCM.SimpleKCM {
         }
         errorText = "";
         saving = true;
-        DBus.SessionBus.asyncCall({
-            service: busName,
-            path: objectPath,
-            iface: busName,
-            member: "SetSettings",
-            // A plain JS string marshals as "s". Passing a signature field
-            // makes the plugin send the wrong argument types.
-            arguments: [JSON.stringify(patch)],
-        }, reply => {
+        daemon.call("SetSettings", [JSON.stringify(patch)], reply => {
             saving = false;
             const message = reply.value === undefined || reply.value === null ? "" : String(reply.value);
             if (message !== "") {
@@ -184,25 +170,10 @@ KCM.SimpleKCM {
         });
     }
 
-    DBus.Properties {
-        id: props
-        busType: DBus.BusType.Session
-        service: page.busName
-        path: page.objectPath
-        iface: page.busName
-        onPropertiesChanged: page.readSettings()
-        onRefreshed: page.readSettings()
-    }
-
-    DBus.DBusServiceWatcher {
-        id: watcher
-        busType: DBus.BusType.Session
-        watchedService: page.busName
-        onRegisteredChanged: {
-            if (registered) {
-                props.updateAll();
-            }
-        }
+    Daemon {
+        id: daemon
+        propertyName: "Settings"
+        onJsonChanged: page.readSettings()
     }
 
     header: ColumnLayout {

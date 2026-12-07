@@ -215,7 +215,7 @@ The daemon writes the change into `config.yaml`, keeping its comments, and resol
 
 clankerwatch is meant to be invisible in `top`:
 
-- The widget never polls. The daemon pushes changes, and an unchanged snapshot emits no signal.
+- On Plasma 6.4 and later the widget never polls. The daemon pushes changes, and an unchanged snapshot emits no signal. Plasma 6.3 cannot receive D-Bus signals in QML, so there the widget reads the snapshot every 5 seconds while the daemon runs, and every second for 10 seconds after a refresh or settings change.
 - The daemon sleeps between wakes, at most every 2 minutes, and reads a file only after it changed.
 - Requests to the usage endpoint are minutes apart, so HTTP keep-alive is off and no connection stays open.
 - Responses are capped at 1 MiB and each request times out after 15 seconds.

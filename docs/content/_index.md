@@ -29,7 +29,7 @@ The daemon never refreshes the login. Refresh tokens are single use, so a refres
 
 | Requirement | Detail |
 | --- | --- |
-| KDE Plasma | 6.4 or later |
+| KDE Plasma | 6.3 or later |
 | systemd | A user session. D-Bus starts the daemon as a systemd user unit |
 | Provider login | Claude Code signed in with a Claude subscription, or a file-backed ChatGPT login in the Codex CLI |
 | Architecture | `amd64` or `arm64` Linux |
