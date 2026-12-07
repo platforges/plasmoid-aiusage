@@ -95,7 +95,7 @@ If something looks wrong, see [troubleshooting](https://clankerwatch.nickfedor.c
   <img src="docs/static/images/settings.png" alt="The settings page" width="633">
 </p>
 
-Right-click the widget and choose **Configure Clanker Watch…** to change the data source, the polling intervals, and the notifications. See the [configuration guide](https://clankerwatch.nickfedor.com/configuration/) for the settings file, environment variables, and flags.
+Right-click the widget and choose **Configure Clanker Watch…** to change the data source, the polling intervals, and the notifications. The **Appearance** page sets a bar color for each provider, shows Claude and Codex together in the popup, and turns on a compact panel mode with one colored percentage per provider. See the [configuration guide](https://clankerwatch.nickfedor.com/configuration/) for the settings file, environment variables, and flags.
 
 ## How it works
 

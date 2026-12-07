@@ -12,13 +12,19 @@ import org.kde.plasma.plasmoid
 
 // Panel view: up to two rows such as "5h ▕bar▏ 66%" over "7d ▕bar▏ 17%". The
 // font follows the panel thickness, and a vertical panel stacks percent over bar.
+// In compact mode a panel shows only the percentages, one per provider, each in
+// its provider's color.
 MouseArea {
     id: compact
 
     required property UsageModel usage
     required property PlasmoidItem plasmoidItem
+    property bool compactMode: false
 
     readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    // On the desktop a small widget keeps its bars, which name the limits.
+    readonly property bool numbersOnly: compactMode && (vertical || Plasmoid.formFactor === PlasmaCore.Types.Horizontal)
+    readonly property var entries: numbersOnly ? usage.providerBars : usage.panelBars
     // Two rows share the height. A row may be a little shorter than the font's
     // line box, because glyphs never use the full box.
     readonly property real rowFit: 0.9
@@ -31,10 +37,10 @@ MouseArea {
     // keeps a long limit name from crowding the panel, and such a name elides.
     readonly property int labelWidth: {
         const metrics = defaultFits ? defaultMetrics : smallMetrics;
-        const widest = Math.max(...usage.panelBars.map(b => metrics.advanceWidth(b.short)));
+        const widest = Math.max(...entries.map(b => metrics.advanceWidth(b.short)));
         return Math.min(Math.ceil(widest), Kirigami.Units.gridUnit * 4);
     }
-    readonly property string summary: usage.panelBars.map(b => b.short + " " + b.percentText).join(", ")
+    readonly property string summary: entries.map(b => b.short + " " + b.percentText).join(", ")
 
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     hoverEnabled: true
@@ -85,15 +91,16 @@ MouseArea {
 
         // Keyed by count, so value changes never rebuild the delegates.
         Repeater {
-            model: compact.usage.panelBars.length
+            model: compact.entries.length
 
             delegate: Loader {
                 id: entry
                 required property int index
-                readonly property var bar: compact.usage.panelBars[index] ?? ({ short: "", percent: 0, percentText: "", level: 0 })
+                readonly property var bar: compact.entries[index] ?? ({ short: "", percent: 0, percentText: "", level: 0, provider: "" })
+                readonly property color accent: compact.usage.accent(bar.provider, Kirigami.Theme.highlightColor)
                 Layout.fillWidth: compact.vertical
                 Layout.preferredHeight: compact.twoRows && !compact.vertical ? compact.rowHeight : -1
-                sourceComponent: compact.vertical ? verticalEntry : horizontalEntry
+                sourceComponent: compact.numbersOnly ? numberEntry : compact.vertical ? verticalEntry : horizontalEntry
 
                 Component {
                     id: horizontalEntry
@@ -113,6 +120,7 @@ MouseArea {
                             Layout.alignment: Qt.AlignVCenter
                             percent: entry.bar.percent
                             level: entry.bar.level
+                            accent: entry.accent
                         }
                         PlasmaComponents3.Label {
                             Layout.preferredWidth: Math.ceil(percentMetrics.advanceWidth)
@@ -144,6 +152,28 @@ MouseArea {
                             Layout.preferredHeight: Kirigami.Units.smallSpacing
                             percent: entry.bar.percent
                             level: entry.bar.level
+                            accent: entry.accent
+                        }
+                    }
+                }
+
+                // The color names the provider, since there is no label, so it
+                // stays the same near a limit. The tooltip has the details.
+                Component {
+                    id: numberEntry
+                    RowLayout {
+                        spacing: 0
+                        PlasmaComponents3.Label {
+                            Layout.fillWidth: true
+                            // Wide enough for "100%", so the panel never shifts.
+                            Layout.preferredWidth: compact.vertical ? -1 : Math.ceil(percentMetrics.advanceWidth)
+                            horizontalAlignment: compact.vertical ? Text.AlignHCenter : Text.AlignRight
+                            fontSizeMode: compact.vertical ? Text.HorizontalFit : Text.FixedSize
+                            minimumPixelSize: 6
+                            text: entry.bar.percentText
+                            font: compact.vertical ? Kirigami.Theme.smallFont : compact.rowFont
+                            textFormat: Text.PlainText
+                            color: entry.accent
                         }
                     }
                 }

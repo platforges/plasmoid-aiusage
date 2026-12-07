@@ -10,6 +10,8 @@ Item {
 
     property real percent: 0
     property int level: 0
+    // The fill below the warning level, such as a provider's own color.
+    property color accent: Kirigami.Theme.highlightColor
 
     implicitWidth: Kirigami.Units.gridUnit * 4
     implicitHeight: Math.round(Kirigami.Units.smallSpacing * 1.5)
@@ -30,6 +32,6 @@ Item {
         radius: height / 2
         color: bar.level >= 2 ? Kirigami.Theme.negativeTextColor
              : bar.level === 1 ? Kirigami.Theme.neutralTextColor
-             : Kirigami.Theme.highlightColor
+             : bar.accent
     }
 }

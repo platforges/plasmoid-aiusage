@@ -11,7 +11,12 @@ import org.kde.plasma.plasmoid
 PlasmoidItem {
     id: root
 
-    property UsageModel usage: UsageModel {}
+    // The Appearance settings, from contents/config/main.xml.
+    property UsageModel usage: UsageModel {
+        claudeColor: Plasmoid.configuration.claudeColor
+        codexColor: Plasmoid.configuration.codexColor
+        showBothProviders: Plasmoid.configuration.showBothProviders
+    }
 
     Plasmoid.icon: "speedometer"
     Plasmoid.contextualActions: [
@@ -45,6 +50,7 @@ PlasmoidItem {
     compactRepresentation: CompactRepresentation {
         usage: root.usage
         plasmoidItem: root
+        compactMode: Plasmoid.configuration.compactMode
     }
 
     fullRepresentation: FullRepresentation {

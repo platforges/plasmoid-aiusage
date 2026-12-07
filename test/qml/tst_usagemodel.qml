@@ -5,8 +5,9 @@ import QtQuick
 import QtTest
 import "../../plasmoid/contents/ui"
 
-// Covers which limits the panel shows. No daemon runs here, so the model reports
-// the service as not running and keeps showing the snapshot it was given.
+// Covers which limits the panel and the popup show, and the widget's appearance
+// settings. No daemon runs here, so the model reports the service as not
+// running and keeps showing the snapshot it was given.
 Item {
     id: root
 
@@ -30,7 +31,7 @@ Item {
     }
 
     TestCase {
-        name: "UsageModelPanelBars"
+        name: "UsageModel"
 
         // Builds one bar of a snapshot.
         function bar(label, percent, credit) {
@@ -47,6 +48,17 @@ Item {
 
         function shorts(model) {
             return model.panelBars.map(b => b.short);
+        }
+
+        // Returns a model with Claude's 5h at 66% and 7d at 17%, and Codex's
+        // 5h at 23% and 7d at 42%.
+        function modelWithBoth() {
+            const now = Date.now();
+            const model = modelWith([bar("5h", 66), bar("7d", 17)], now);
+            model.snapshot = Object.assign({}, model.snapshot, {
+                codex: { status: "ok", plan: "Plus", fetchedAtMs: now, bars: [bar("5h", 23), bar("7d", 42)] }
+            });
+            return model;
         }
 
         function test_withSessionLimit() {
@@ -110,6 +122,84 @@ Item {
             const model = modelWith([passed], Date.now());
             compare(model.panelBars[0].percent, 0);
             compare(model.panelBars[0].level, 0);
+        }
+
+        function test_panelBarsNameTheirProvider() {
+            compare(modelWithBoth().panelBars.map(b => b.provider), ["claude", "codex"]);
+            const claudeOnly = modelWith([bar("5h", 66), bar("7d", 17)], Date.now());
+            compare(claudeOnly.panelBars.map(b => b.provider), ["claude", "claude"]);
+            compare(claudeOnly.rows.map(r => r.provider), ["claude", "claude"]);
+        }
+
+        function test_compactModeShowsOneNumberPerProvider() {
+            const model = modelWithBoth();
+            compare(model.providerBars.map(b => b.short), ["Claude", "Codex"]);
+            compare(model.providerBars.map(b => b.percentText), ["66%", "23%"]);
+            compare(model.providerBars.map(b => b.provider), ["claude", "codex"]);
+        }
+
+        function test_compactModeWithOneProvider() {
+            const model = modelWith([bar("5h", 66), bar("7d", 17)], Date.now());
+            compare(model.providerBars.map(b => b.short), ["Claude"]);
+            compare(model.providerBars[0].percentText, "66%");
+        }
+
+        function test_compactModeWithoutDataShowsThePlaceholder() {
+            const model = modelWith([bar("5h", 66)], 0);
+            compare(model.providerBars.length, 1);
+            compare(model.providerBars[0].percentText, "–");
+            compare(model.providerBars[0].provider, "");
+        }
+
+        function test_accentFollowsTheSettings() {
+            const model = modelWithBoth();
+            const theme = Qt.color("#3daee9");
+            verify(Qt.colorEqual(model.accent("claude", theme), theme));
+            model.claudeColor = "#D97757";
+            model.codexColor = "#10A37F";
+            verify(Qt.colorEqual(model.accent("claude", theme), "#d97757"));
+            verify(Qt.colorEqual(model.accent("codex", theme), "#10a37f"));
+            verify(Qt.colorEqual(model.accent("", theme), theme));
+        }
+
+        function test_accentIgnoresAnInvalidColor() {
+            const model = modelWithBoth();
+            const theme = Qt.color("#3daee9");
+            for (const value of ["red", "#d9775", "#d97", "d97757", "#d97757ff", " "]) {
+                model.claudeColor = value;
+                verify(Qt.colorEqual(model.accent("claude", theme), theme), value);
+            }
+        }
+
+        function test_oneSectionWithoutShowBoth() {
+            const model = modelWithBoth();
+            compare(model.sections.length, 1);
+            compare(model.sections[0].provider, "claude");
+            compare(model.sections[0].rows.length, 2);
+            model.selectedProvider = "codex";
+            compare(model.sections[0].provider, "codex");
+            compare(model.sections[0].plan, "Plus");
+        }
+
+        // Without a running service there is one notice for both providers.
+        function test_showBothNeedsTheService() {
+            const model = modelWithBoth();
+            model.showBothProviders = true;
+            verify(!model.showingBoth);
+            compare(model.sections.length, 1);
+        }
+
+        function test_sectionOfDescribesEachProvider() {
+            const model = modelWithBoth();
+            const claude = model.sectionOf(model.snapshot, "claude");
+            const codex = model.sectionOf(model.codexSnapshot, "codex");
+            compare(claude.name, "Claude");
+            compare(codex.name, "Codex");
+            compare(claude.rows.map(r => r.percent), [66, 17]);
+            compare(codex.rows.map(r => r.percent), [23, 42]);
+            compare(codex.rows.map(r => r.provider), ["codex", "codex"]);
+            compare(codex.usageUrl, "https://chatgpt.com/codex/settings/usage");
+            compare(claude.usageUrl, "https://claude.ai/settings/usage");
         }
     }
 }

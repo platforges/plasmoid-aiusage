@@ -18,148 +18,81 @@ QtObject {
     // An empty choice opens the provider with available usage.
     property string selectedProvider: ""
 
+    // The widget's own settings, which main.qml binds to the applet
+    // configuration. A color is "#rrggbb", such as "#d97757", or "" for the
+    // theme's.
+    property string claudeColor: ""
+    property string codexColor: ""
+    property bool showBothProviders: false
+
     readonly property var codexSnapshot: snapshot ? snapshot.codex ?? null : null
     readonly property bool showingCodex: codexSnapshot !== null && (selectedProvider === "codex"
         || (selectedProvider === "" && trustedBars(snapshot).length === 0 && trustedBars(codexSnapshot).length > 0))
+    // The popup lists both providers instead of switching between them. A
+    // stopped service gets one notice for both, so it falls back to one.
+    readonly property bool showingBoth: showBothProviders && codexSnapshot !== null && serviceRunning
     readonly property var current: showingCodex ? codexSnapshot : snapshot
+    readonly property string currentProvider: showingCodex ? "codex" : "claude"
     readonly property string title: codexSnapshot ? i18n("Claude and Codex usage") : i18n("Claude usage")
-    readonly property string usageUrl: showingCodex ? "https://chatgpt.com/codex/settings/usage" : "https://claude.ai/settings/usage"
+    readonly property string usageUrl: usageUrlOf(currentProvider)
 
     readonly property bool serviceRunning: daemon.running
-    readonly property string status: !serviceRunning ? "not_running" : (current ? current.status : "starting")
-    readonly property bool hasData: current !== null && current.fetchedAtMs > 0
-    readonly property double ageMs: hasData ? Math.max(0, now - current.fetchedAtMs) : 0
+    readonly property string status: statusOf(current)
+    readonly property bool hasData: hasDataOf(current)
+    readonly property double ageMs: ageOf(current)
     readonly property bool isStale: !serviceRunning || (stale(snapshot) && stale(codexSnapshot))
-    readonly property bool dimBars: status === "token_expired" || (hasData && ageMs > 3600000)
-    readonly property string plan: current ? current.plan : ""
+    readonly property bool dimBars: currentSection.dimBars
+    readonly property string plan: currentSection.plan
+
+    // What the popup shows for the current provider. See sectionOf.
+    readonly property var currentSection: sectionOf(current, currentProvider)
+
+    // The popup's sections: one per provider when showingBoth, otherwise the
+    // current provider's alone.
+    readonly property var sections: showingBoth ? [sectionOf(snapshot, "claude"), sectionOf(codexSnapshot, "codex")]
+                                                : [currentSection]
 
     // Rows for the popup, in the order the daemon sends them.
-    readonly property var rows: {
-        const out = [];
-        if (!current) {
-            return out;
-        }
-        for (const b of current.bars) {
-            const reset = b.resetsAtMs > 0 && b.resetsAtMs <= now;
-            out.push({
-                label: b.label,
-                percent: reset ? 0 : b.percent,
-                percentText: percentText(reset ? 0 : b.percent),
-                level: reset ? 0 : b.level,
-                leftText: reset ? i18n("Reset · awaiting next update")
-                    : (b.resetsAtMs > 0 ? i18n("Resets in %1", duration(b.resetsAtMs - now)) : ""),
-                rightText: reset || b.resetsAtMs <= 0 ? "" : clock(b.resetsAtMs),
-            });
-        }
-        const x = current.extraUsage;
-        if (x) {
-            out.push({
-                label: i18n("Extra usage"),
-                percent: x.percent === null ? 0 : x.percent,
-                percentText: x.used,
-                level: x.level,
-                leftText: x.limitReached ? i18n("Monthly limit reached")
-                    : (x.limit !== "" ? i18n("of %1 monthly limit", x.limit) : i18n("No monthly limit")),
-                rightText: x.percent === null ? "" : i18n("%1 used", percentText(x.percent)),
-            });
-        }
-        return out;
-    }
+    readonly property var rows: currentSection.rows
+
+    // Replaces the bar list when there is nothing trustworthy to show.
+    readonly property var emptyState: currentSection.emptyState
+
+    readonly property string footerText: currentSection.footerText
+    readonly property string footerRight: currentSection.footerRight
+
+    // "positive", "neutral", "negative" or "muted"
+    readonly property string footerTone: currentSection.footerTone
 
     // With two providers, each gets one row. Otherwise show the available limits.
     readonly property var panelBars: {
         const claude = trustedBars(snapshot);
         const codex = trustedBars(codexSnapshot);
         if (claude.length > 0 && codex.length > 0) {
-            return [panelEntry(claude[0], i18n("Claude")), panelEntry(codex[0], i18n("Codex"))];
+            return [panelEntry(claude[0], i18n("Claude"), "claude"), panelEntry(codex[0], i18n("Codex"), "codex")];
         }
+        const provider = claude.length > 0 ? "claude" : "codex";
         const bars = claude.length > 0 ? claude : codex;
-        return bars.length > 0 ? bars.slice(0, 2).map(b => panelEntry(b, b.short))
-                               : [{ short: "7d", percent: 0, percentText: "–", level: 0 }];
+        return bars.length > 0 ? bars.slice(0, 2).map(b => panelEntry(b, b.short, provider)) : [placeholderEntry];
     }
 
-    // Replaces the bar list when there is nothing trustworthy to show.
-    readonly property var emptyState: {
-        if (showingCodex && serviceRunning && status !== "starting"
-            && (!hasData || status === "no_data" || status === "logged_out" || status === "auth_error")) {
-            return { title: i18n("Codex usage unavailable"), body: current.message, button: "" };
+    // The panel's compact mode: one number for each provider with usage, the
+    // same limit its panel row shows.
+    readonly property var providerBars: {
+        const out = [];
+        const claude = trustedBars(snapshot);
+        const codex = trustedBars(codexSnapshot);
+        if (claude.length > 0) {
+            out.push(panelEntry(claude[0], i18n("Claude"), "claude"));
         }
-        switch (status) {
-        case "not_running":
-            return { title: i18n("clankerwatch isn't running"),
-                     body: i18n("The background service should start with this widget. Check it with: systemctl --user status clankerwatch"),
-                     button: i18n("Try again") };
-        case "logged_out":
-            return { title: i18n("Claude Code isn't signed in"),
-                     body: i18n("Run claude in a terminal and sign in with /login. Usage appears here automatically."),
-                     button: "" };
-        case "auth_error":
-            return { title: i18n("Claude Code's login was not accepted"),
-                     body: current.message + ". " + i18n("Run claude and sign in again with /login."),
-                     button: "" };
-        case "no_data":
-            return { title: i18n("No usage data yet"),
-                     body: i18n("Cache-only mode shows what Claude Code saved. Open /usage in Claude Code once."),
-                     button: "" };
+        if (codex.length > 0) {
+            out.push(panelEntry(codex[0], i18n("Codex"), "codex"));
         }
-        if (!hasData) {
-            return { title: i18n("Loading usage…"), body: "", button: "" };
-        }
-        return null;
+        return out.length > 0 ? out : [placeholderEntry];
     }
 
-    readonly property string footerText: {
-        switch (status) {
-        case "not_running": return i18n("Service unavailable");
-        case "logged_out": return i18n("No credentials found");
-        case "auth_error": return i18n("Login rejected");
-        case "no_data": return showingCodex ? i18n("No Codex limits available") : i18n("Waiting for Claude Code");
-        case "starting": return i18n("Starting");
-        case "token_expired": return showingCodex ? i18n("Paused until Codex is used again")
-                                                  : i18n("Paused until Claude Code is used again");
-        case "rate_limited": return hasData ? i18n("Rate limited · data from %1", ago(ageMs)) : i18n("Rate limited");
-        case "offline": return hasData ? i18n("Offline · data from %1", ago(ageMs)) : i18n("Offline");
-        case "error": return hasData ? i18n("Usage endpoint error · data from %1", ago(ageMs)) : i18n("Usage endpoint error");
-        }
-        return ageMs < 60000 ? i18n("Updated just now") : i18n("Updated %1", ago(ageMs));
-    }
-
-    readonly property string footerRight: {
-        if (!current || !serviceRunning) {
-            return "";
-        }
-        // The whole login lapses after a while and then needs /login.
-        const loginLeft = current.loginExpiresAtMs - now;
-        if (status === "ok" && current.loginExpiresAtMs > 0 && loginLeft < 3 * 86400000) {
-            return loginLeft > 0 ? i18n("Login expires in %1", duration(loginLeft)) : i18n("Login expired");
-        }
-        if (status === "token_expired" && hasData) {
-            return i18n("Data from %1", clock(current.fetchedAtMs));
-        }
-        const next = current.nextUpdateAtMs;
-        if (next <= 0 || status === "logged_out" || status === "auth_error") {
-            return "";
-        }
-        const left = next - now;
-        if (status === "rate_limited" || status === "offline" || status === "error") {
-            return left > 60000 ? i18n("Retry in %1", duration(left)) : i18n("Retrying soon");
-        }
-        return left > 60000 ? i18n("Next check in %1", duration(left)) : "";
-    }
-
-    // "positive", "neutral", "negative" or "muted"
-    readonly property string footerTone: {
-        switch (status) {
-        case "ok": return "positive";
-        case "rate_limited":
-        case "offline":
-        case "error": return "neutral";
-        case "not_running":
-        case "logged_out":
-        case "auth_error": return "negative";
-        }
-        return "muted";
-    }
+    // Stands in for the panel's limits when there are none to trust.
+    readonly property var placeholderEntry: ({ short: "7d", percent: 0, percentText: "–", level: 0, provider: "" })
 
     readonly property string tooltipText: {
         if (codexSnapshot && serviceRunning) {
@@ -177,6 +110,164 @@ QtObject {
         return lines.join("\n");
     }
 
+    // One provider's part of the popup: its name, plan and usage page, its
+    // rows, a notice in place of rows with nothing to trust, and its status.
+    function sectionOf(source: var, provider: string): var {
+        const codex = provider === "codex";
+        return {
+            provider: provider,
+            name: codex ? i18n("Codex") : i18n("Claude"),
+            plan: source ? source.plan : "",
+            usageUrl: usageUrlOf(provider),
+            rows: rowsOf(source, provider),
+            emptyState: emptyStateOf(source, codex),
+            dimBars: dimBarsOf(source),
+            footerText: footerTextOf(source, codex),
+            footerRight: footerRightOf(source),
+            footerTone: footerToneOf(source),
+        };
+    }
+
+    function usageUrlOf(provider: string): string {
+        return provider === "codex" ? "https://chatgpt.com/codex/settings/usage" : "https://claude.ai/settings/usage";
+    }
+
+    function statusOf(source: var): string {
+        return !serviceRunning ? "not_running" : (source ? source.status : "starting");
+    }
+
+    function hasDataOf(source: var): bool {
+        return source !== null && source !== undefined && source.fetchedAtMs > 0;
+    }
+
+    function ageOf(source: var): double {
+        return hasDataOf(source) ? Math.max(0, now - source.fetchedAtMs) : 0;
+    }
+
+    function dimBarsOf(source: var): bool {
+        return statusOf(source) === "token_expired" || (hasDataOf(source) && ageOf(source) > 3600000);
+    }
+
+    function rowsOf(source: var, provider: string): var {
+        const out = [];
+        if (!source) {
+            return out;
+        }
+        for (const b of source.bars) {
+            const reset = b.resetsAtMs > 0 && b.resetsAtMs <= now;
+            out.push({
+                label: b.label,
+                percent: reset ? 0 : b.percent,
+                percentText: percentText(reset ? 0 : b.percent),
+                level: reset ? 0 : b.level,
+                leftText: reset ? i18n("Reset · awaiting next update")
+                    : (b.resetsAtMs > 0 ? i18n("Resets in %1", duration(b.resetsAtMs - now)) : ""),
+                rightText: reset || b.resetsAtMs <= 0 ? "" : clock(b.resetsAtMs),
+                provider: provider,
+            });
+        }
+        const x = source.extraUsage;
+        if (x) {
+            out.push({
+                label: i18n("Extra usage"),
+                percent: x.percent === null ? 0 : x.percent,
+                percentText: x.used,
+                level: x.level,
+                leftText: x.limitReached ? i18n("Monthly limit reached")
+                    : (x.limit !== "" ? i18n("of %1 monthly limit", x.limit) : i18n("No monthly limit")),
+                rightText: x.percent === null ? "" : i18n("%1 used", percentText(x.percent)),
+                provider: provider,
+            });
+        }
+        return out;
+    }
+
+    function emptyStateOf(source: var, codex: bool): var {
+        const status = statusOf(source);
+        const hasData = hasDataOf(source);
+        if (codex && serviceRunning && status !== "starting"
+            && (!hasData || status === "no_data" || status === "logged_out" || status === "auth_error")) {
+            return { title: i18n("Codex usage unavailable"), body: source.message, button: "" };
+        }
+        switch (status) {
+        case "not_running":
+            return { title: i18n("clankerwatch isn't running"),
+                     body: i18n("The background service should start with this widget. Check it with: systemctl --user status clankerwatch"),
+                     button: i18n("Try again") };
+        case "logged_out":
+            return { title: i18n("Claude Code isn't signed in"),
+                     body: i18n("Run claude in a terminal and sign in with /login. Usage appears here automatically."),
+                     button: "" };
+        case "auth_error":
+            return { title: i18n("Claude Code's login was not accepted"),
+                     body: source.message + ". " + i18n("Run claude and sign in again with /login."),
+                     button: "" };
+        case "no_data":
+            return { title: i18n("No usage data yet"),
+                     body: i18n("Cache-only mode shows what Claude Code saved. Open /usage in Claude Code once."),
+                     button: "" };
+        }
+        if (!hasData) {
+            return { title: i18n("Loading usage…"), body: "", button: "" };
+        }
+        return null;
+    }
+
+    function footerTextOf(source: var, codex: bool): string {
+        const hasData = hasDataOf(source);
+        const ageMs = ageOf(source);
+        switch (statusOf(source)) {
+        case "not_running": return i18n("Service unavailable");
+        case "logged_out": return i18n("No credentials found");
+        case "auth_error": return i18n("Login rejected");
+        case "no_data": return codex ? i18n("No Codex limits available") : i18n("Waiting for Claude Code");
+        case "starting": return i18n("Starting");
+        case "token_expired": return codex ? i18n("Paused until Codex is used again")
+                                           : i18n("Paused until Claude Code is used again");
+        case "rate_limited": return hasData ? i18n("Rate limited · data from %1", ago(ageMs)) : i18n("Rate limited");
+        case "offline": return hasData ? i18n("Offline · data from %1", ago(ageMs)) : i18n("Offline");
+        case "error": return hasData ? i18n("Usage endpoint error · data from %1", ago(ageMs)) : i18n("Usage endpoint error");
+        }
+        return ageMs < 60000 ? i18n("Updated just now") : i18n("Updated %1", ago(ageMs));
+    }
+
+    function footerRightOf(source: var): string {
+        if (!source || !serviceRunning) {
+            return "";
+        }
+        const status = statusOf(source);
+        // The whole login lapses after a while and then needs /login.
+        const loginLeft = source.loginExpiresAtMs - now;
+        if (status === "ok" && source.loginExpiresAtMs > 0 && loginLeft < 3 * 86400000) {
+            return loginLeft > 0 ? i18n("Login expires in %1", duration(loginLeft)) : i18n("Login expired");
+        }
+        if (status === "token_expired" && hasDataOf(source)) {
+            return i18n("Data from %1", clock(source.fetchedAtMs));
+        }
+        const next = source.nextUpdateAtMs;
+        if (next <= 0 || status === "logged_out" || status === "auth_error") {
+            return "";
+        }
+        const left = next - now;
+        if (status === "rate_limited" || status === "offline" || status === "error") {
+            return left > 60000 ? i18n("Retry in %1", duration(left)) : i18n("Retrying soon");
+        }
+        return left > 60000 ? i18n("Next check in %1", duration(left)) : "";
+    }
+
+    function footerToneOf(source: var): string {
+        switch (statusOf(source)) {
+        case "ok": return "positive";
+        case "rate_limited":
+        case "offline":
+        case "error": return "neutral";
+        case "not_running":
+        case "logged_out":
+        case "auth_error": return "negative";
+        }
+        return "muted";
+    }
+
     function trustedBars(source: var): var {
         return source && source.fetchedAtMs > 0 && source.status !== "logged_out" && source.status !== "auth_error"
                 ? source.bars.filter(b => !b.credit) : [];
@@ -187,14 +278,22 @@ QtObject {
     }
 
     function providerTooltip(name: string, source: var): string {
-        const entries = trustedBars(source).slice(0, 2).map(b => i18n("%1 %2", b.short, panelEntry(b, b.short).percentText));
+        const entries = trustedBars(source).slice(0, 2).map(b => i18n("%1 %2", b.short, panelEntry(b, b.short, "").percentText));
         return i18nc("provider and its usage", "%1: %2", name, entries.length ? entries.join(", ") : i18n("No usage data"));
     }
 
-    function panelEntry(b: var, label: string): var {
+    function panelEntry(b: var, label: string, provider: string): var {
         const reset = b.resetsAtMs > 0 && b.resetsAtMs <= now;
         const p = reset ? 0 : b.percent;
-        return { short: label, percent: p, percentText: percentText(p), level: reset ? 0 : b.level };
+        return { short: label, percent: p, percentText: percentText(p), level: reset ? 0 : b.level, provider: provider };
+    }
+
+    // A provider's color from the settings, or fallback when it has none.
+    // Views pass the theme's accent color, which differs between the panel
+    // and the popup.
+    function accent(provider: string, fallback: color): color {
+        const hex = provider === "claude" ? claudeColor : provider === "codex" ? codexColor : "";
+        return /^#[0-9a-f]{6}$/i.test(hex) ? Qt.color(hex) : fallback;
     }
 
     function percentText(p: real): string {

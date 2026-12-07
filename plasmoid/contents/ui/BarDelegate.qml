@@ -16,6 +16,7 @@ ColumnLayout {
     property int level
     property string leftText
     property string rightText
+    property color accent: Kirigami.Theme.highlightColor
 
     spacing: Kirigami.Units.smallSpacing
 
@@ -44,6 +45,7 @@ ColumnLayout {
         Layout.fillWidth: true
         percent: row.percent
         level: row.level
+        accent: row.accent
     }
 
     RowLayout {

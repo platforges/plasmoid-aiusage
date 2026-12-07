@@ -33,6 +33,16 @@ Changes take effect when you press **Apply** or **OK**. The daemon writes them i
 
 The page shows the daemon's own view of the settings, so it needs the daemon to be running. While the daemon runs in [demo mode](/getting-started/#demo-mode), the page is read-only.
 
+### Appearance
+
+The **Appearance** page changes only how the widget looks. Plasma saves these settings with the widget, not in `config.yaml`, so each Clanker Watch widget can look different and the daemon does not need to be running:
+
+| Control | Effect |
+| --- | --- |
+| Claude bar color, Codex bar color | The color of that provider's bars in the panel and the popup, as a hex value such as `#d97757`. Leave it empty to follow the theme's accent color. Bars near a limit still turn to the theme's warning colors. |
+| Show Claude and Codex together | The popup lists both providers' limits, each with its own plan, status, and usage page link, instead of switching between them with buttons. It applies while Codex usage is on. |
+| Compact mode | In a panel, the widget shows only one percentage for Claude and one for Codex, each in its bar color, without labels or bars. They are the same limits the panel rows show, usually the session limit. A widget on the desktop keeps its bars. |
+
 ## The settings file
 
 The daemon reads `$XDG_CONFIG_HOME/clankerwatch/config.yaml`, which is `~/.config/clankerwatch/config.yaml` by default. A missing file means defaults. Every key is optional, and an absent key keeps its default.
