@@ -33,8 +33,8 @@ Item {
         name: "UsageModelPanelBars"
 
         // Builds one bar of a snapshot.
-        function bar(short, percent, credit) {
-            return { short: short, label: short, percent: percent, level: 0, resetsAtMs: 0, credit: credit === true };
+        function bar(label, percent, credit) {
+            return { short: label, label: label, percent: percent, level: 0, resetsAtMs: 0, credit: credit === true };
         }
 
         // Returns a model holding a snapshot with the given bars.
@@ -76,6 +76,31 @@ Item {
             const model = modelWith([bar("5h", 66), bar("7d", 17)], 0);
             compare(shorts(model), ["7d"]);
             compare(model.panelBars[0].percentText, "–");
+        }
+
+        function test_bothProvidersGetAPanelRow() {
+            const now = Date.now();
+            const model = modelWith([bar("5h", 66), bar("7d", 17)], now);
+            model.snapshot = Object.assign({}, model.snapshot, {
+                codex: { status: "ok", plan: "Plus", fetchedAtMs: now, bars: [bar("7d", 42)] }
+            });
+            compare(shorts(model), ["Claude", "Codex"]);
+            compare(model.panelBars[1].percentText, "42%");
+            model.selectedProvider = "codex";
+            compare(model.rows.length, 1);
+            compare(model.rows[0].percent, 42);
+        }
+
+        function test_codexAvailableWhenClaudeIsSignedOut() {
+            const now = Date.now();
+            const model = modelWith([], 0);
+            model.snapshot = {
+                status: "logged_out", bars: [], fetchedAtMs: 0,
+                codex: { status: "ok", plan: "Plus", fetchedAtMs: now, bars: [bar("5h", 23), bar("7d", 42)] }
+            };
+            verify(model.showingCodex);
+            compare(shorts(model), ["5h", "7d"]);
+            compare(model.rows.length, 2);
         }
 
         function test_passedResetShowsZero() {

@@ -31,9 +31,13 @@ clankerwatch has two halves that talk over the D-Bus session bus:
 - **The widget only renders the snapshot.** It starts no processes and runs one 60-second timer to update countdown text such as "Resets in 2 hr".
 - **The daemon starts on demand.** The widget's first property read activates it through D-Bus and systemd.
 
-One goroutine in the daemon owns all state. Each time it wakes it reads Claude Code's files, decides whether to fetch, fetches when it should, sends any alerts, publishes the snapshot if its bytes changed, and saves the state if anything worth keeping changed.
+Each enabled provider has its own loop and usage state. Each time it wakes it reads Claude Code's files, decides whether to fetch, fetches when it should, sends any alerts, publishes the snapshot if its bytes changed, and saves the state if anything worth keeping changed.
 
 ## Data sources
+
+### Codex
+
+With Codex enabled in hybrid mode, the daemon reads the ChatGPT login selected in Codex's `auth.json`. It calls the same standard ChatGPT usage route as the Codex CLI. The response supplies the main quota windows and any additional quotas. Each window uses the duration and reset time the server returns. Codex uses the active polling interval and its own backoff and alert state. The daemon discards saved limits when the login belongs to a different user or workspace. See the [Codex client source](https://github.com/openai/codex/blob/main/codex-rs/backend-client/src/client/rate_limit_resets.rs).
 
 The daemon reads three things from Claude Code's config directory, `~/.claude` by default or `CLAUDE_CONFIG_DIR` when set:
 
@@ -159,13 +163,14 @@ Times are milliseconds since the Unix epoch, and `0` means none. No field change
 | `critAt` | number | The critical color threshold in percent |
 | `bars` | array | The limits, in the order Claude Code's `/usage` shows them |
 | `extraUsage` | object or null | Extra usage, when the plan has it |
+| `codex` | object, optional | Codex usage when enabled. Uses the same fields, with `source: "codex"` when data is available. The object has no nested `codex` field. |
 
 Each entry in `bars`:
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `id` | string | A stable identifier, such as `session` |
-| `kind` | string | The server's kind: `session`, `weekly_all`, `weekly_scoped`, or `credit` |
+| `kind` | string | The limit kind, such as `session`, `weekly_all`, `weekly_scoped`, `credit`, or `codex` |
 | `group` | string | The server's grouping, such as `session` or `weekly` |
 | `label` | string | The long label, such as "Current week (all models)" |
 | `short` | string | The panel label, such as `7d` |
@@ -191,11 +196,12 @@ Each entry in `bars`:
 | `minIntervalSeconds` | number | The shortest allowed interval, `120` |
 | `notify` | array | The alert thresholds in percent, empty when alerts are off |
 | `notifyAuth` | boolean | Whether the login alert is on |
+| `codexEnabled` | boolean | Whether the Codex display is enabled |
 | `locked` | object | Each key an environment variable or flag holds, mapped to that source, such as `{"interval": "CLANKERWATCH_INTERVAL"}` |
 | `file` | string | The settings file path |
 | `editable` | boolean | `false` when the daemon cannot change settings, such as in demo mode |
 
-`SetSettings` takes a JSON object with any of `mode`, `intervalSeconds`, `idleIntervalSeconds`, `notify`, and `notifyAuth`. Absent fields stay unchanged, and unknown fields are rejected:
+`SetSettings` takes a JSON object with any of `mode`, `intervalSeconds`, `idleIntervalSeconds`, `notify`, `notifyAuth`, and `codexEnabled`. Absent fields stay unchanged, and unknown fields are rejected:
 
 ```bash
 busctl --user call com.nickfedor.ClankerWatch1 \

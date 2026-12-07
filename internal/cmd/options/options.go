@@ -32,6 +32,9 @@ type Options struct {
 	// ClaudeConfigDir is the --claude-config-dir value.
 	ClaudeConfigDir string
 
+	// CodexHome is the --codex-home value.
+	CodexHome string
+
 	// StateDir is the --state-dir value.
 	StateDir string
 
@@ -43,6 +46,9 @@ type Options struct {
 
 	// NotifyAuth is the --notify-auth value.
 	NotifyAuth bool
+
+	// CodexEnabled is the --codex value.
+	CodexEnabled bool
 }
 
 // Resolve turns flags, environment, the settings file, and defaults into
@@ -77,6 +83,8 @@ const (
 	flagLogLevel        = "log-level"
 	flagClaudeConfigDir = "claude-config-dir"
 	flagStateDir        = "state-dir"
+	flagCodex           = "codex"
+	flagCodexHome       = "codex-home"
 )
 
 // ErrInvalidSetting wraps every flag, environment, or settings file value that
@@ -95,6 +103,8 @@ var settings = []setting{
 		apply: applyClaudeConfigDir, flag: flagClaudeConfigDir,
 		env: config.EnvClaudeConfigDir, key: config.KeyClaudeConfigDir,
 	},
+	{apply: applyCodex, flag: flagCodex, env: config.EnvCodexEnabled, key: config.KeyCodexEnabled},
+	{apply: applyCodexHome, flag: flagCodexHome, env: config.EnvCodexHome, key: config.KeyCodexHome},
 	{apply: applyStateDir, flag: flagStateDir, env: config.EnvStateDir, key: config.KeyStateDir},
 }
 
@@ -110,6 +120,8 @@ func New() *Options {
 		LogLevel:        "info",
 		ClaudeConfigDir: "",
 		StateDir:        "",
+		CodexHome:       "",
+		CodexEnabled:    false,
 		Interval:        config.DefaultInterval,
 		IdleInterval:    config.DefaultIdleInterval,
 		NotifyAuth:      true,
@@ -128,17 +140,21 @@ func BindPersistent(command *cobra.Command, opts *Options) {
 	flags.StringVar(&opts.Mode, flagMode, opts.Mode,
 		"data source: hybrid, or cache-only to never read credentials or use the network ($"+config.EnvMode+")")
 	flags.DurationVar(&opts.Interval, flagInterval, opts.Interval,
-		"polling interval while Claude Code is active, at least 2m ($"+config.EnvInterval+")")
+		"Codex polling interval and active Claude Code interval, at least 2m ($"+config.EnvInterval+")")
 	flags.DurationVar(&opts.IdleInterval, flagIdleInterval, opts.IdleInterval,
 		"polling interval while Claude Code is idle ($"+config.EnvIdleInterval+")")
 	flags.StringVar(&opts.Notify, flagNotify, opts.Notify,
 		"alert thresholds in percent, empty to turn alerts off ($"+config.EnvNotify+")")
 	flags.BoolVar(&opts.NotifyAuth, flagNotifyAuth, opts.NotifyAuth,
-		"alert when the Claude Code login needs attention ($"+config.EnvNotifyAuth+")")
+		"alert when a login needs attention ($"+config.EnvNotifyAuth+")")
 	flags.StringVar(&opts.LogLevel, flagLogLevel, opts.LogLevel,
 		"debug, info, warn, or error ($"+config.EnvLogLevel+")")
 	flags.StringVar(&opts.ClaudeConfigDir, flagClaudeConfigDir, opts.ClaudeConfigDir,
 		"Claude Code's config directory ($"+config.EnvClaudeConfigDir+")")
+	flags.BoolVar(&opts.CodexEnabled, flagCodex, opts.CodexEnabled,
+		"show Codex subscription usage in hybrid mode ($"+config.EnvCodexEnabled+")")
+	flags.StringVar(&opts.CodexHome, flagCodexHome, opts.CodexHome,
+		"Codex configuration directory, default ~/.codex ($"+config.EnvCodexHome+")")
 	flags.StringVar(&opts.StateDir, flagStateDir, opts.StateDir,
 		"directory for the daemon's state, default $XDG_STATE_HOME/clankerwatch ($"+config.EnvStateDir+")")
 }
@@ -368,6 +384,39 @@ func applyLogLevel(cfg *config.Config, value string) error {
 //   - error: always nil.
 func applyClaudeConfigDir(cfg *config.Config, value string) error {
 	cfg.ClaudeDir = value
+
+	return nil
+}
+
+// applyCodex toggles Codex usage.
+//
+// Parameters:
+//   - cfg: the settings to update.
+//   - value: a boolean.
+//
+// Returns:
+//   - error: the parse error.
+func applyCodex(cfg *config.Config, value string) error {
+	enabled, err := strconv.ParseBool(value)
+	if err != nil {
+		return fmt.Errorf("parse boolean: %w", err)
+	}
+
+	cfg.CodexEnabled = enabled
+
+	return nil
+}
+
+// applyCodexHome sets the Codex configuration directory.
+//
+// Parameters:
+//   - cfg: the settings to update.
+//   - value: the directory, or empty for the default.
+//
+// Returns:
+//   - error: always nil.
+func applyCodexHome(cfg *config.Config, value string) error {
+	cfg.CodexHome = value
 
 	return nil
 }

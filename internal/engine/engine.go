@@ -25,6 +25,8 @@ import (
 // RequestRefresh are safe to call from any goroutine.
 type Engine struct {
 	deps         Deps
+	codex        *codexSource
+	codexAccount string
 	authBadSince time.Time
 	startedAt    time.Time
 	log          Logger
@@ -74,6 +76,20 @@ const (
 // Returns:
 //   - *Engine: the engine, ready to Run.
 func New(ctx context.Context, opt Options, deps Deps) *Engine {
+	return newEngine(ctx, opt, deps, nil)
+}
+
+// newEngine restores one provider's data and builds its initial snapshot.
+//
+// Parameters:
+//   - ctx: scope for the startup reads and logs.
+//   - opt: the engine settings.
+//   - deps: the collaborators.
+//   - source: the Codex source, or nil for Claude Code.
+//
+// Returns:
+//   - *Engine: the engine, ready to Run.
+func newEngine(ctx context.Context, opt Options, deps Deps, source *codexSource) *Engine {
 	if deps.Logger == nil {
 		deps.Logger = nopLogger{}
 	}
@@ -81,7 +97,7 @@ func New(ctx context.Context, opt Options, deps Deps) *Engine {
 	now := time.Now().Round(0)
 
 	engine := &Engine{
-		opt: opt, deps: deps, log: deps.Logger, refresh: make(chan struct{}, 1),
+		opt: opt, deps: deps, codex: source, codexAccount: "", log: deps.Logger, refresh: make(chan struct{}, 1),
 		mu: sync.Mutex{}, snapshot: "", publish: nil,
 		state: state.Fresh(), usage: usage.Usage{Bars: nil, Extra: nil}, startedAt: now,
 		account: "", oauth: claudecode.OAuth{}, credErr: nil, active: false,
@@ -197,6 +213,9 @@ func (e *Engine) alert(ctx context.Context, now time.Time) {
 	if e.state.Data != nil {
 		for _, pending := range e.state.Alerts.Evaluate(now, e.usage.Bars, e.opt.Thresholds) {
 			message := notify.Format(pending, now)
+			if e.codex != nil {
+				message.Summary = "Codex · " + message.Summary
+			}
 
 			message.ReplacesID = e.state.Alerts.ReplaceIDs[pending.Bar.ID]
 
@@ -249,7 +268,12 @@ func (e *Engine) authAlert(ctx context.Context, now time.Time) {
 		return
 	}
 
-	_, err := e.deps.Notifier.Send(ctx, notify.AuthMessage())
+	message := notify.AuthMessage()
+	if e.codex != nil {
+		message = notify.CodexAuthMessage()
+	}
+
+	_, err := e.deps.Notifier.Send(ctx, message)
 	if err != nil {
 		e.log.Warn(ctx, "Notification failed", logKeyErr, err)
 
@@ -268,6 +292,7 @@ func (e *Engine) buildSnapshot() string {
 
 	snap := snapshot{
 		V:                  SnapshotVersion,
+		Codex:              nil,
 		Status:             status,
 		Message:            message,
 		Mode:               e.opt.Mode,
@@ -329,6 +354,7 @@ func (e *Engine) decide(now time.Time, manual bool) schedule.Decision {
 		AuthBlock:   e.state.AuthBlock,
 		NextReset:   e.nextReset(),
 		Manual:      manual,
+		SkipScope:   e.codex != nil,
 	})
 }
 
@@ -338,7 +364,7 @@ func (e *Engine) decide(now time.Time, manual bool) schedule.Decision {
 //   - ctx: cancellation for the request.
 //   - now: the attempt time.
 func (e *Engine) fetch(ctx context.Context, now time.Time) {
-	if e.deps.Fetcher == nil {
+	if e.deps.Fetcher == nil && e.codex == nil {
 		return
 	}
 
@@ -347,10 +373,19 @@ func (e *Engine) fetch(ctx context.Context, now time.Time) {
 	fetchCtx, cancel := context.WithTimeout(ctx, fetchTimeout)
 	defer cancel()
 
-	body, err := e.deps.Fetcher.Fetch(fetchCtx, e.oauth.AccessToken.Reveal())
+	owner, token := e.account, e.oauth.AccessToken
+	body, err := e.fetchPayload(fetchCtx)
 
 	if ctx.Err() != nil {
 		return
+	}
+
+	if e.codex != nil {
+		e.observeCodex()
+
+		if e.account != owner || e.oauth.AccessToken != token {
+			return
+		}
 	}
 
 	if err != nil {
@@ -359,7 +394,7 @@ func (e *Engine) fetch(ctx context.Context, now time.Time) {
 		return
 	}
 
-	parsed, err := usage.Parse(body)
+	parsed, payload, err := e.parsePayload(body)
 	if err != nil {
 		e.state.Backoff = e.state.Backoff.Next(e.opt.Policy, schedule.BackoffBadPayload, now, 0)
 		e.log.Warn(ctx, "Unrecognized usage payload",
@@ -369,7 +404,12 @@ func (e *Engine) fetch(ctx context.Context, now time.Time) {
 		return
 	}
 
-	e.setData(parsed, body, now, sourceAPI, e.account)
+	source := sourceAPI
+	if e.codex != nil {
+		source = sourceCodex
+	}
+
+	e.setData(parsed, payload, now, source, e.account)
 
 	e.state.Backoff, e.state.AuthBlock = schedule.Backoff{}, nil
 	e.log.Debug(ctx, "Fetched usage", logKeyBars, len(parsed.Bars))
@@ -414,6 +454,25 @@ func (e *Engine) fetchFailed(ctx context.Context, err error, now time.Time) {
 		logKeyRetryAt, e.state.Backoff.Until)
 }
 
+// fetchPayload uses the provider's usage client.
+//
+// Parameters:
+//   - ctx: cancellation and deadline.
+//
+// Returns:
+//   - []byte: the provider's usage payload.
+//   - error: a classified fetch failure.
+//
+//nolint:wrapcheck // Preserve the provider's classified fetch error.
+func (e *Engine) fetchPayload(ctx context.Context) ([]byte, error) {
+	bearer := e.oauth.AccessToken.Reveal()
+	if e.codex != nil {
+		return e.codex.client.FetchCodex(ctx, bearer, e.codexAccount)
+	}
+
+	return e.deps.Fetcher.Fetch(ctx, bearer)
+}
+
 // nextReset returns the earliest reset after the current data was fetched.
 //
 // Returns:
@@ -438,31 +497,67 @@ func (e *Engine) nextReset() time.Time {
 //   - ctx: scope for logs.
 //   - now: the current time.
 func (e *Engine) observe(ctx context.Context, now time.Time) {
+	if e.codex != nil {
+		e.observeCodex()
+
+		return
+	}
+
 	if e.deps.Activity != nil {
 		e.active = e.deps.Activity.Active(now)
 	}
 
 	if e.deps.Global != nil {
-		global, err := e.deps.Global.Read()
-		if err != nil {
-			e.log.Debug(ctx, "Reading Claude Code's global config failed", logKeyErr, err)
-		}
-
-		e.account = global.AccountUUID
-
-		data := e.state.Data
-		if data != nil && data.AccountUUID != "" && global.AccountUUID != "" && data.AccountUUID != global.AccountUUID {
-			e.log.Info(ctx, "Signed-in account changed, dropping old data")
-
-			e.state.Data, e.usage, e.dirty = nil, usage.Usage{Bars: nil, Extra: nil}, true
-		}
-
-		e.adoptCache(ctx, global, now)
+		e.observeClaudeCache(ctx, now)
 	}
 
 	if e.opt.Mode != config.ModeCacheOnly && e.deps.Credentials != nil {
 		e.oauth, e.credErr = e.deps.Credentials.Read()
 	}
+}
+
+// observeClaudeCache refreshes Claude's account and adopts its newest cache.
+//
+// Parameters:
+//   - ctx: scope for logs.
+//   - now: the current time.
+func (e *Engine) observeClaudeCache(ctx context.Context, now time.Time) {
+	global, err := e.deps.Global.Read()
+	if err != nil {
+		e.log.Debug(ctx, "Reading Claude Code's global config failed", logKeyErr, err)
+	}
+
+	e.account = global.AccountUUID
+
+	data := e.state.Data
+	if data != nil && data.AccountUUID != "" && global.AccountUUID != "" && data.AccountUUID != global.AccountUUID {
+		e.log.Info(ctx, "Signed-in account changed, dropping old data")
+
+		e.state.Data, e.usage, e.dirty = nil, usage.Usage{Bars: nil, Extra: nil}, true
+	}
+
+	e.adoptCache(ctx, global, now)
+}
+
+// parsePayload decodes the provider's usage response or a saved response.
+//
+// Parameters:
+//   - body: the raw payload.
+//
+// Returns:
+//   - usage.Usage: the parsed limits.
+//   - []byte: the payload safe to store.
+//   - error: a parse error.
+//
+//nolint:wrapcheck // Preserve the parser's error.
+func (e *Engine) parsePayload(body []byte) (usage.Usage, []byte, error) {
+	if e.codex != nil {
+		return usage.ParseCodex(body)
+	}
+
+	parsed, err := usage.Parse(body)
+
+	return parsed, body, err
 }
 
 // publishSnapshot sends the snapshot to the publisher when it changed.
@@ -500,7 +595,7 @@ func (e *Engine) restore(ctx context.Context) {
 		return
 	}
 
-	parsed, err := usage.Parse(data.Payload)
+	parsed, _, err := e.parsePayload(data.Payload)
 	if err != nil {
 		e.log.Warn(ctx, "Dropping saved data the parser no longer accepts", logKeyErr, err)
 
@@ -552,7 +647,12 @@ func (e *Engine) setData(parsed usage.Usage, payload []byte, fetched time.Time, 
 //   - Status: the status.
 //   - string: the explanation.
 func (e *Engine) status() (Status, string) {
-	return statusFor(e.opt.Mode, e.decision.Gate, e.state.Backoff, e.state.Data)
+	status, message := statusFor(e.opt.Mode, e.decision.Gate, e.state.Backoff, e.state.Data)
+	if e.codex != nil {
+		return e.codexStatus(status, message)
+	}
+
+	return status, message
 }
 
 // step runs one wake: observe, decide, fetch, alert, publish, and save.

@@ -11,7 +11,7 @@
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License: AGPL-3.0-or-later"></a>
 </p>
 
-<p><strong>Claude Code subscription usage in the KDE Plasma panel.</strong></p>
+<p><strong>Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel.</strong></p>
 
 <p>
   <a href="https://clankerwatch.nickfedor.com/">Documentation</a> ·
@@ -24,20 +24,20 @@
 
 ## Overview
 
-Clanker Watch is a KDE Plasma widget that shows you your Claude Code usage. It consists of two parts:
+Clanker Watch is a KDE Plasma widget that shows usage limits for Claude Code and OpenAI Codex. It consists of two parts:
 
 - **A Plasma 6 widget** that shows your usage in the panel and a popup with every limit.
-- **A small static Go daemon** that D-Bus starts on demand. It reads Claude Code's login without ever changing it, asks Anthropic's usage endpoint at most every 5 minutes, and uses Claude Code's own cached result whenever that is newer.
+- **A small static Go daemon** that D-Bus starts on demand. It reads Claude Code's login without ever changing it, asks Anthropic's usage endpoint at most every 5 minutes, and uses Claude Code's own cached result whenever that is newer. It can also check Codex limits using your existing ChatGPT sign-in.
 
 ## Quickstart
 
 1. Install a [release package](#release-packages) or [install from source](#from-source) with `task install`.
 2. Right-click the panel, choose **Add Widgets**, and add **Clanker Watch**. The widget starts its background service on its own, so there is nothing to enable.
-3. Use Claude Code as usual. The widget fills in on its own, and a left click opens the popup.
+3. Use Claude Code as usual. For Codex, run `codex login`, sign in with ChatGPT, and enable **Show Codex usage** in **Configure Clanker Watch**. A left click opens the popup.
 
 ## Installation
 
-Requirements: KDE Plasma 6.4 or later, a systemd user session, and Claude Code signed in with a Claude subscription. Linux on `amd64` or `arm64`.
+Requirements: KDE Plasma 6.4 or later, a systemd user session, and a Claude Code or Codex CLI subscription login. Codex uses its file-backed ChatGPT login. Linux on `amd64` or `arm64`.
 
 ### Release packages
 
@@ -83,7 +83,7 @@ task uninstall   # remove everything except your settings and state
 ## Usage
 
 - The panel shows the first two limits your account has. That is usually the 5-hour session and the weekly limit. An account without a session limit, such as a verified Ultra account, shows its weekly limit and its Fable limit instead. On a vertical panel each percentage sits over its bar.
-- A left click opens the popup with every limit, its reset time, and extra usage. A middle click asks for a refresh.
+- When both providers have data, the panel shows one bar for each. The popup lets you switch between their full limits and reset times. A middle click asks for a refresh.
 - Bars turn to the theme's warning and critical colors at the alert thresholds, 80% and 95% by default, and a desktop notification fires when usage crosses them.
 - Fonts and colors follow your Plasma theme.
 
@@ -100,6 +100,8 @@ Right-click the widget and choose **Configure Clanker Watch…** to change the d
 ## How it works
 
 In the default **hybrid** mode, the daemon reads Claude Code's login from `~/.claude/.credentials.json` without ever writing it, and never refreshes the token, because a refresh would sign Claude Code out. It identifies itself honestly, sends the token only to `api.anthropic.com`, and backs off when the endpoint rate limits it. The widget only renders what the daemon publishes on the session bus. It starts no processes and never polls.
+
+Codex is opt-in and uses `auth.json` from the Codex home directory. The daemon reads the access token and checks Codex quota windows at the configured interval. Codex handles sign-in and renewal. See [Codex setup](https://clankerwatch.nickfedor.com/configuration/#codex).
 
 Anthropic's terms do not cover personal read-only use of Claude Code's login. Hybrid mode keeps that use minimal, and **cache-only** mode avoids it entirely. See [how it works](https://clankerwatch.nickfedor.com/how-it-works/) and [security](https://clankerwatch.nickfedor.com/security/) for the details.
 

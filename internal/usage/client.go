@@ -42,6 +42,7 @@ type Client struct {
 	now        func() time.Time
 	base       string
 	userAgent  string
+	codex      bool
 }
 
 // apiErrorBody is the error shape the API returns, nested or flat.
@@ -72,6 +73,9 @@ const (
 const (
 	// DefaultBaseURL is the Anthropic API.
 	DefaultBaseURL = "https://api.anthropic.com"
+
+	// codexUsageURL is the ChatGPT backend endpoint used by the Codex CLI.
+	codexUsageURL = "https://chatgpt.com/backend-api/wham/usage"
 
 	// usagePath is the subscription usage endpoint.
 	usagePath = "/api/oauth/usage"
@@ -131,7 +135,23 @@ func NewClientWithBase(base string, httpClient *http.Client, version string) *Cl
 		httpClient: httpClient,
 		userAgent:  "clankerwatch/" + version,
 		now:        time.Now,
+		codex:      false,
 	}
+}
+
+// NewCodexClient returns a client for the fixed ChatGPT usage endpoint.
+//
+// Parameters:
+//   - version: the daemon version for the User-Agent.
+//
+// Returns:
+//   - *Client: a client that requests Codex usage.
+func NewCodexClient(version string) *Client {
+	client := NewClientWithBase(codexUsageURL, newHTTPClient(), version)
+
+	client.codex = true
+
+	return client
 }
 
 // Error describes the failure.
@@ -171,39 +191,21 @@ func (e *FetchError) Unwrap() error { return e.Err }
 //   - []byte: the payload on HTTP 200.
 //   - error: a *FetchError for every failure.
 func (c *Client) Fetch(ctx context.Context, bearer string) ([]byte, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+usagePath, http.NoBody)
-	if err != nil {
-		return nil, &FetchError{Kind: KindNetwork, Status: 0, RetryAfter: 0, Detail: "", Err: err}
-	}
+	return c.fetchUsage(ctx, c.base+usagePath, bearer, "")
+}
 
-	req.Header.Set("Authorization", "Bearer "+bearer)
-	req.Header.Set("Anthropic-Beta", betaHeader)
-	req.Header.Set("Accept", "application/json")
-	req.Header.Set("User-Agent", c.userAgent)
-
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return nil, &FetchError{Kind: KindNetwork, Status: 0, RetryAfter: 0, Detail: "", Err: err}
-	}
-
-	defer func() { _ = resp.Body.Close() }()
-
-	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
-	if err != nil {
-		return nil, &FetchError{Kind: KindNetwork, Status: resp.StatusCode, RetryAfter: 0, Detail: "", Err: err}
-	}
-
-	if len(body) > maxBody {
-		return nil, &FetchError{
-			Kind: KindServer, Status: resp.StatusCode, RetryAfter: 0, Detail: "response body too large", Err: nil,
-		}
-	}
-
-	if resp.StatusCode == http.StatusOK {
-		return body, nil
-	}
-
-	return nil, c.classify(resp, body)
+// FetchCodex requests limits for the selected ChatGPT workspace.
+//
+// Parameters:
+//   - ctx: cancellation and deadline for the request.
+//   - bearer: the OAuth access token.
+//   - account: the selected ChatGPT workspace.
+//
+// Returns:
+//   - []byte: the usage payload.
+//   - error: a *FetchError for a failed request.
+func (c *Client) FetchCodex(ctx context.Context, bearer, account string) ([]byte, error) {
+	return c.fetchUsage(ctx, c.base, bearer, account)
 }
 
 // String names the failure kind.
@@ -236,6 +238,10 @@ func (k ErrKind) String() string {
 // Returns:
 //   - *FetchError: the classified failure.
 func (c *Client) classify(resp *http.Response, body []byte) *FetchError {
+	if c.codex {
+		return c.classifyCodex(resp)
+	}
+
 	errType, detail := apiError(body)
 	fetchErr := &FetchError{Kind: KindServer, Status: resp.StatusCode, RetryAfter: 0, Detail: detail, Err: nil}
 
@@ -258,6 +264,81 @@ func (c *Client) classify(resp *http.Response, body []byte) *FetchError {
 	}
 
 	return fetchErr
+}
+
+// classifyCodex classifies an HTTP failure without retaining backend error bodies.
+//
+// Parameters:
+//   - resp: the response.
+//
+// Returns:
+//   - *FetchError: the HTTP status and backoff information.
+func (c *Client) classifyCodex(resp *http.Response) *FetchError {
+	fetchErr := &FetchError{Kind: KindServer, Status: resp.StatusCode, RetryAfter: 0, Detail: "", Err: nil}
+
+	switch resp.StatusCode {
+	case http.StatusUnauthorized, http.StatusForbidden:
+		fetchErr.Kind = KindUnauthorized
+	case http.StatusTooManyRequests:
+		fetchErr.Kind = KindRateLimited
+		fetchErr.RetryAfter, _ = ParseRetryAfter(resp.Header.Get("Retry-After"), c.now())
+	default:
+	}
+
+	return fetchErr
+}
+
+// fetchUsage sends an authenticated, bounded GET to a provider's usage endpoint.
+//
+// Parameters:
+//   - ctx: cancellation and deadline.
+//   - url: the provider's fixed usage endpoint.
+//   - bearer: the OAuth access token.
+//   - account: the selected ChatGPT workspace, empty for Claude Code.
+//
+// Returns:
+//   - []byte: the usage payload.
+//   - error: a *FetchError for a failed request.
+func (c *Client) fetchUsage(ctx context.Context, url, bearer, account string) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, http.NoBody)
+	if err != nil {
+		return nil, &FetchError{Kind: KindNetwork, Status: 0, RetryAfter: 0, Detail: "", Err: err}
+	}
+
+	req.Header.Set("Authorization", "Bearer "+bearer)
+
+	if c.codex {
+		req.Header.Set("Chatgpt-Account-Id", account)
+	} else {
+		req.Header.Set("Anthropic-Beta", betaHeader)
+	}
+
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", c.userAgent)
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, &FetchError{Kind: KindNetwork, Status: 0, RetryAfter: 0, Detail: "", Err: err}
+	}
+
+	defer func() { _ = resp.Body.Close() }()
+
+	body, err := io.ReadAll(io.LimitReader(resp.Body, maxBody+1))
+	if err != nil {
+		return nil, &FetchError{Kind: KindNetwork, Status: resp.StatusCode, RetryAfter: 0, Detail: "", Err: err}
+	}
+
+	if len(body) > maxBody {
+		return nil, &FetchError{
+			Kind: KindServer, Status: resp.StatusCode, RetryAfter: 0, Detail: "response body too large", Err: nil,
+		}
+	}
+
+	if resp.StatusCode == http.StatusOK {
+		return body, nil
+	}
+
+	return nil, c.classify(resp, body)
 }
 
 // newHTTPClient returns the HTTP client for the usage endpoint.

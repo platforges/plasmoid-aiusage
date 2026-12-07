@@ -10,7 +10,7 @@ weight: 2
 | --- | --- |
 | KDE Plasma | 6.4 or later. The widget declares Plasma API 6.4 as its minimum. |
 | systemd user session | The daemon runs as a systemd user unit that D-Bus starts on demand. |
-| Claude Code | Signed in with a Claude subscription. The daemon reads its login and its cached usage. |
+| Provider login | A Claude Code subscription login or a file-backed ChatGPT login in the Codex CLI. See [Codex setup](/configuration/#codex). |
 | Architecture | Linux on `amd64` or `arm64`. |
 
 The daemon is a static binary with no runtime dependencies. The widget uses only modules that ship with Plasma.

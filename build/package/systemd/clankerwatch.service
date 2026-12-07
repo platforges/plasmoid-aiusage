@@ -6,7 +6,7 @@
 # settings from ~/.config/clankerwatch/config.yaml.
 
 [Unit]
-Description=clankerwatch Claude Code usage monitor
+Description=clankerwatch Claude Code and Codex usage monitor
 Documentation=https://github.com/nicholas-fedor/clankerwatch
 PartOf=graphical-session.target
 
@@ -32,8 +32,8 @@ MemoryMax=64M
 TasksMax=32
 UMask=0077
 
-# Sandbox. The daemon reads Claude Code's files, writes only its settings and
-# state, and talks to the session bus and api.anthropic.com. It keeps /proc
+# Sandbox. The daemon reads provider files, writes its settings and state,
+# and talks to the session bus and the configured usage providers. It keeps /proc
 # visible because it checks whether Claude Code's processes are alive. A
 # stateDir outside ~/.local/state needs a drop-in adding it to ReadWritePaths.
 ProtectSystem=strict

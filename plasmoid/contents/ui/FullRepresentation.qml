@@ -43,7 +43,27 @@ Item {
             Layout.fillWidth: true
             spacing: Kirigami.Units.largeSpacing
 
+            RowLayout {
+                visible: full.usage.codexSnapshot !== null
+                spacing: Kirigami.Units.smallSpacing
+
+                PlasmaComponents3.Button {
+                    text: i18n("Claude")
+                    checkable: true
+                    autoExclusive: true
+                    checked: !full.usage.showingCodex
+                    onClicked: full.usage.selectedProvider = "claude"
+                }
+                PlasmaComponents3.Button {
+                    text: i18n("Codex")
+                    checkable: true
+                    autoExclusive: true
+                    checked: full.usage.showingCodex
+                    onClicked: full.usage.selectedProvider = "codex"
+                }
+            }
             Kirigami.Heading {
+                visible: full.usage.codexSnapshot === null
                 level: 4
                 text: i18n("Claude usage")
                 font.weight: Font.DemiBold
@@ -81,8 +101,8 @@ Item {
             PlasmaComponents3.ToolButton {
                 icon.name: "internet-web-browser-symbolic"
                 display: PlasmaComponents3.AbstractButton.IconOnly
-                text: i18nc("@action:button", "Open the claude.ai usage page")
-                onClicked: Qt.openUrlExternally("https://claude.ai/settings/usage")
+                text: i18nc("@action:button", "Open usage page")
+                onClicked: Qt.openUrlExternally(full.usage.usageUrl)
                 PlasmaComponents3.ToolTip.text: text
                 PlasmaComponents3.ToolTip.visible: hovered
             }

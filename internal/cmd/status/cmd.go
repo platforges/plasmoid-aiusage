@@ -59,7 +59,7 @@ func NewCommand(ctx context.Context, reporter Reporter, resolve options.Resolve,
 		Long: `Print the resolved settings, the files clankerwatch reads, and the snapshot
 the daemon would publish right now.
 
-It reads Claude Code's files and the saved state only. It never calls the
+It reads local files and saved state only. It never calls the
 usage endpoint, so it is safe to run at any time.`,
 		Example: `# Show the settings and snapshot.
 clankerwatch status
@@ -130,6 +130,10 @@ func writeText(stdout io.Writer, report daemon.Report) error {
 		{"sessions", report.Sessions},
 		{"state file", report.StateFile},
 		{"settings file", settingsRow(report.SettingsFile)},
+	}
+
+	if report.CodexCredentials != "" {
+		rows = append(rows, [2]string{"Codex credentials", report.CodexCredentials})
 	}
 
 	for _, row := range rows {

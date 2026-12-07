@@ -5,6 +5,12 @@ package config
 
 // Environment variables that override the settings file and the defaults.
 const (
+	// EnvCodexEnabled enables Codex usage.
+	EnvCodexEnabled = "CLANKERWATCH_CODEX_ENABLED"
+
+	// EnvCodexHome is Codex's own configuration directory override.
+	EnvCodexHome = "CODEX_HOME"
+
 	// EnvConfig names the settings file.
 	EnvConfig = "CLANKERWATCH_CONFIG"
 

@@ -34,6 +34,8 @@ func fullPatch() File {
 		NotifyAuth:      new(false),
 		LogLevel:        new("debug"),
 		ClaudeConfigDir: new(""),
+		CodexEnabled:    new(true),
+		CodexHome:       new("/codex"),
 		StateDir:        new(""),
 	}
 }
@@ -51,6 +53,8 @@ func fullPatchLines() map[string]string {
 		KeyNotifyAuth:      "notifyAuth: false",
 		KeyLogLevel:        "logLevel: debug",
 		KeyClaudeConfigDir: `claudeConfigDir: ""`,
+		KeyCodexEnabled:    "codexEnabled: true",
+		KeyCodexHome:       "codexHome: /codex",
 		KeyStateDir:        `stateDir: ""`,
 	}
 }
@@ -155,6 +159,8 @@ notify: [80, 95]
 notifyAuth: false
 logLevel: debug
 claudeConfigDir: ""
+codexEnabled: true
+codexHome: /codex
 stateDir: ""
 `, got)
 }
@@ -567,6 +573,8 @@ func TestEntriesOrder(t *testing.T) {
 		{key: KeyNotifyAuth, value: false},
 		{key: KeyLogLevel, value: "debug"},
 		{key: KeyClaudeConfigDir, value: ""},
+		{key: KeyCodexEnabled, value: true},
+		{key: KeyCodexHome, value: "/codex"},
 		{key: KeyStateDir, value: ""},
 	}, fullPatch().entries())
 

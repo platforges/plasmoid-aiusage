@@ -42,6 +42,12 @@ type File struct {
 	// ClaudeConfigDir is Claude Code's config directory.
 	ClaudeConfigDir *string `yaml:"claudeConfigDir"`
 
+	// CodexHome is the Codex configuration directory.
+	CodexHome *string `yaml:"codexHome"`
+
+	// CodexEnabled enables Codex usage in hybrid mode.
+	CodexEnabled *bool `yaml:"codexEnabled"`
+
 	// StateDir is the directory for the daemon's state.
 	StateDir *string `yaml:"stateDir"`
 }
@@ -341,6 +347,14 @@ func (f File) applyPlain(cfg *Config) {
 
 	if f.ClaudeConfigDir != nil {
 		cfg.ClaudeDir = *f.ClaudeConfigDir
+	}
+
+	if f.CodexHome != nil {
+		cfg.CodexHome = *f.CodexHome
+	}
+
+	if f.CodexEnabled != nil {
+		cfg.CodexEnabled = *f.CodexEnabled
 	}
 
 	if f.StateDir != nil && *f.StateDir != "" {

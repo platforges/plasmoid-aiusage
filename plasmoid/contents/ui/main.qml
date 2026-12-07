@@ -23,7 +23,7 @@ PlasmoidItem {
         PlasmaCore.Action {
             text: i18nc("@action", "Open Usage Page")
             icon.name: "internet-web-browser-symbolic"
-            onTriggered: Qt.openUrlExternally("https://claude.ai/settings/usage")
+            onTriggered: Qt.openUrlExternally(root.usage.usageUrl)
         }
     ]
 
@@ -31,7 +31,7 @@ PlasmoidItem {
     switchWidth: Kirigami.Units.gridUnit * 12
     switchHeight: Kirigami.Units.gridUnit * 8
 
-    toolTipMainText: i18n("Claude usage")
+    toolTipMainText: usage.title
     toolTipSubText: usage.tooltipText
     toolTipTextFormat: Text.PlainText
 

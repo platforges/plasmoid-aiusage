@@ -57,6 +57,12 @@ const (
 	// KeyClaudeConfigDir is Claude Code's config directory key.
 	KeyClaudeConfigDir = "claudeConfigDir"
 
+	// KeyCodexEnabled is the Codex enablement key.
+	KeyCodexEnabled = "codexEnabled"
+
+	// KeyCodexHome is the Codex configuration directory key.
+	KeyCodexHome = "codexHome"
+
 	// KeyStateDir is the state directory key.
 	KeyStateDir = "stateDir"
 )
@@ -213,6 +219,8 @@ func (f File) entries() []entry {
 	add(f.NotifyAuth != nil, KeyNotifyAuth, func() any { return *f.NotifyAuth })
 	add(f.LogLevel != nil, KeyLogLevel, func() any { return *f.LogLevel })
 	add(f.ClaudeConfigDir != nil, KeyClaudeConfigDir, func() any { return *f.ClaudeConfigDir })
+	add(f.CodexEnabled != nil, KeyCodexEnabled, func() any { return *f.CodexEnabled })
+	add(f.CodexHome != nil, KeyCodexHome, func() any { return *f.CodexHome })
 	add(f.StateDir != nil, KeyStateDir, func() any { return *f.StateDir })
 
 	return entries
@@ -266,6 +274,14 @@ func (f File) withPlain(patch File) File {
 
 	if patch.ClaudeConfigDir != nil {
 		f.ClaudeConfigDir = patch.ClaudeConfigDir
+	}
+
+	if patch.CodexEnabled != nil {
+		f.CodexEnabled = patch.CodexEnabled
+	}
+
+	if patch.CodexHome != nil {
+		f.CodexHome = patch.CodexHome
 	}
 
 	if patch.StateDir != nil {

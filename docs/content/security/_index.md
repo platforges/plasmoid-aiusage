@@ -4,7 +4,7 @@ description: How clankerwatch handles Claude Code's login, what it reads and sen
 weight: 6
 ---
 
-clankerwatch reads Claude Code's login so it can ask for your usage. That makes it responsible for a credential it did not issue, and the rules below exist to keep that use minimal and safe. A policy check in the build fails if token refresh code ever appears in the program.
+clankerwatch reads the configured providers' logins so it can ask for your usage. That makes it responsible for a credential it did not issue, and the rules below exist to keep that use minimal and safe. A policy check in the build fails if token refresh code ever appears in the program.
 
 ## Read-only credential handling
 
@@ -14,6 +14,10 @@ clankerwatch reads Claude Code's login so it can ask for your usage. That makes 
 - **The token stays in memory.** It is held in a type that prints as a redaction marker in every format, in logs, and in JSON, so it cannot leak through a log line or a debug dump. File buffers that held it are cleared after parsing.
 - **The token is never stored.** The state file holds the usage data, the backoff, and the alerts already sent. A rejected token is remembered by its expiry time, never by its value.
 
+## Codex credentials
+
+When Codex is enabled in hybrid mode, the daemon opens Codex's `auth.json` read-only. It uses the ChatGPT access token and selected account ID for a GET to `https://chatgpt.com/backend-api/wham/usage`. The client uses the same HTTPS, redirect, timeout, and User-Agent rules as the Claude Code client. Codex handles renewing its own access token. Clanker Watch saves the quota fields and a one-way cache identity derived from the user and workspace IDs. Other fields in the HTTP response, including account profile details, are discarded.
+
 ## It never refreshes the token
 
 Claude Code's OAuth refresh tokens rotate and are single use. If any other program used one, Claude Code's copy would stop working and you would be signed out.
@@ -22,14 +26,14 @@ So when the access token is about to expire, the daemon stops calling the endpoi
 
 ## Where the token goes
 
-The token is sent in exactly one request: `GET https://api.anthropic.com/api/oauth/usage`, with the token as a bearer credential.
+The Claude Code token is sent in one kind of request, `GET https://api.anthropic.com/api/oauth/usage`, with the token as a bearer credential.
 
 - The base URL is fixed in the program and HTTPS only.
 - The client refuses to follow redirects, so the token cannot be forwarded to another host.
 - Each request times out after 15 seconds, and a response over 1 MiB is rejected.
 - The client honors the standard `HTTPS_PROXY` and `NO_PROXY` variables. Through a proxy, TLS still runs end to end with api.anthropic.com.
 
-The daemon makes no other network connection. It sends no telemetry, checks for no updates, and never contacts claude.ai. The popup's **Open the claude.ai usage page** button opens your browser and does nothing else.
+The daemon uses the providers' usage endpoints. It sends no telemetry or update checks. The popup's **Open usage page** button opens the selected provider's dashboard in your browser.
 
 ## An honest User-Agent
 
@@ -43,16 +47,17 @@ Anthropic's terms do not cover personal, read-only use of Claude Code's login by
 
 ## Cache-only mode
 
-If you prefer that no program other than Claude Code use its login, set `mode: cache-only`. The daemon then never opens `.credentials.json` and never uses the network. It shows the usage Claude Code cached in `~/.claude.json`, which is as fresh as Claude Code's own last fetch. See [Configuration](/configuration/#cache-only-mode).
+If you prefer that no program other than Claude Code use its login, set `mode: cache-only`. The daemon skips both providers' credential files and network requests. It shows the usage Claude Code cached in `~/.claude.json`, which is as fresh as Claude Code's own last fetch. See [Configuration](/configuration/#cache-only-mode).
 
 ## The daemon's own files
 
 | File | Contents | Mode |
 | --- | --- | --- |
 | `~/.config/clankerwatch/config.yaml` | Settings, no secrets | `0600`, directory `0700` when the daemon creates it |
-| `~/.local/state/clankerwatch/state.json` | Usage data, backoff, delivered alerts | `0600`, directory `0700` |
+| `~/.local/state/clankerwatch/state.json` | Claude Code usage data, backoff, and delivered alerts | `0600`, directory `0700` |
+| `~/.local/state/clankerwatch/codex-state.json` | Codex quotas, cache identity, backoff, and delivered alerts | `0600`, directory `0700` |
 
-Both files are replaced atomically through a temporary file and a rename.
+These files are replaced atomically through a temporary file and a rename.
 
 ## systemd hardening
 

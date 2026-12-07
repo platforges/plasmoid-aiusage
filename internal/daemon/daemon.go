@@ -104,6 +104,8 @@ func New(log Logger, version string) *Runner {
 // Returns:
 //   - error: a connection or export error.
 func (r *Runner) Demo(ctx context.Context, cfg config.Config) error {
+	cfg.CodexEnabled = false
+
 	return r.run(ctx, cfg, nil, func(opt engine.Options, deps engine.Deps) (engine.Options, engine.Deps) {
 		return engine.Demo(opt, deps.Notifier, r.log)
 	})
@@ -179,10 +181,18 @@ func (r *Runner) Status(ctx context.Context, cfg config.Config) Report {
 
 	eng := engine.New(ctx, engine.OptionsFrom(cfg), deps)
 
-	return newReport(r.version, cfg, paths, eng.Snapshot())
+	snap := eng.Snapshot()
+
+	if cfg.CodexEnabled {
+		codexEngine := engine.NewCodex(ctx, cfg, r.version, r.log, nil)
+
+		snap = engine.WithCodex(snap, codexEngine.Snapshot())
+	}
+
+	return newReport(r.version, cfg, paths, snap)
 }
 
-// newEngine builds an engine for the settings.
+// newEngines builds an engine for the settings.
 //
 // Parameters:
 //   - ctx: scope for restoring state.
@@ -191,8 +201,8 @@ func (r *Runner) Status(ctx context.Context, cfg config.Config) Report {
 //   - prep: adjusts the engine's options and collaborators.
 //
 // Returns:
-//   - *[engine.Engine]: the engine, not yet running.
-func (r *Runner) newEngine(ctx context.Context, conn *dbus.Conn, cfg config.Config, prep prepareFunc) *engine.Engine {
+//   - *usageEngines: the engines, not yet running.
+func (r *Runner) newEngines(ctx context.Context, conn *dbus.Conn, cfg config.Config, prep prepareFunc) *usageEngines {
 	opt := engine.OptionsFrom(cfg)
 	deps := localDeps(cfg, claudecode.ResolvePaths(cfg.ClaudeDir, cfg.Home), r.log, r.version)
 
@@ -202,7 +212,12 @@ func (r *Runner) newEngine(ctx context.Context, conn *dbus.Conn, cfg config.Conf
 
 	opt, deps = prep(opt, deps)
 
-	return engine.New(ctx, opt, deps)
+	engines := &usageEngines{claude: engine.New(ctx, opt, deps), codex: nil}
+	if cfg.CodexEnabled {
+		engines.codex = engine.NewCodex(ctx, cfg, r.version, r.log, deps.Notifier)
+	}
+
+	return engines
 }
 
 // run connects, builds the engine, exports it, and drives it.
@@ -228,9 +243,9 @@ func (r *Runner) run(ctx context.Context, cfg config.Config, reload Reload, prep
 
 	store := newSettingsStore(cfg, reload)
 	changed := make(chan struct{}, 1)
-	eng := r.newEngine(ctx, conn, cfg, prepare)
+	eng := r.newEngines(ctx, conn, cfg, prepare)
 
-	var current atomic.Pointer[engine.Engine]
+	var current atomic.Pointer[usageEngines]
 
 	current.Store(eng)
 
@@ -269,7 +284,7 @@ func (r *Runner) run(ctx context.Context, cfg config.Config, reload Reload, prep
 			break
 		}
 
-		eng = r.newEngine(ctx, conn, next, prepare)
+		eng = r.newEngines(ctx, conn, next, prepare)
 		current.Store(eng)
 
 		r.log.Info(ctx, "Applied new settings", logKeyMode, next.Mode)
@@ -296,7 +311,7 @@ func (r *Runner) run(ctx context.Context, cfg config.Config, reload Reload, prep
 //   - bool: false when ctx ended.
 func (r *Runner) runUntilChange(
 	ctx context.Context,
-	eng *engine.Engine,
+	eng interface{ Run(ctx context.Context) },
 	store *settingsStore,
 	changed <-chan struct{},
 	hangups <-chan os.Signal,

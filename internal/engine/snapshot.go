@@ -21,6 +21,7 @@ type Status string
 // Times are epoch milliseconds. No field changes on every wake, so an
 // unchanged snapshot is never re-sent.
 type snapshot struct {
+	Codex              *snapshot   `json:"codex,omitempty"`
 	RefreshAllowedAtMs *int64      `json:"refreshAllowedAtMs"`
 	ExtraUsage         *extraJSON  `json:"extraUsage"`
 	Mode               config.Mode `json:"mode"`
@@ -99,6 +100,7 @@ const (
 const (
 	sourceAPI        = "api"
 	sourceClaudeCode = "claude-code"
+	sourceCodex      = "codex"
 )
 
 // How Claude Code identifies the Ultra plan, which it reports as the max
@@ -133,6 +135,30 @@ func encodeSnapshot(snap *snapshot) string {
 	}
 
 	return string(content)
+}
+
+// WithCodex adds the optional Codex snapshot to an existing Claude Code snapshot.
+//
+// Parameters:
+//   - claude: the Claude Code engine snapshot.
+//   - codex: the Codex engine snapshot, or empty when disabled.
+//
+// Returns:
+//   - string: the combined snapshot.
+func WithCodex(claude, codex string) string {
+	if codex == "" {
+		return claude
+	}
+
+	var combined, codexSnapshot snapshot
+
+	if json.Unmarshal([]byte(claude), &combined) != nil || json.Unmarshal([]byte(codex), &codexSnapshot) != nil {
+		return claude
+	}
+
+	combined.Codex = &codexSnapshot
+
+	return encodeSnapshot(&combined)
 }
 
 // barsJSON renders bars with their levels.

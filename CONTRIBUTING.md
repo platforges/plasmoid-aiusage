@@ -90,6 +90,7 @@ clankerwatch has two halves that talk over the D-Bus session bus. The daemon own
 | `internal/app` | The composition root that wires dependencies together and maps errors to exit codes |
 | `internal/cmd` | The command tree, with one package per command and `options` for the shared flags |
 | `internal/claudecode` | Read-only access to the files Claude Code keeps on disk |
+| `internal/codex` | Read-only access to the file-backed Codex ChatGPT login |
 | `internal/usage` | The usage model and the client for the usage endpoint |
 | `internal/schedule` | When the daemon calls the usage endpoint |
 | `internal/engine` | The loop that fetches usage and builds the snapshot |
@@ -109,10 +110,10 @@ The `Snapshot` and `Settings` JSON documents are the contract between the daemon
 
 These rules take priority over every other goal:
 
-- **clankerwatch never writes Claude Code's files.** It opens them for reading only. The daemon's own files live in its own directories.
+- **clankerwatch opens provider files for reading only.** The daemon's own files live in its own directories.
 - **It never refreshes the token.** Claude Code's refresh tokens rotate and are single use. A refresh by any other program signs Claude Code out. `task policy-check` fails on token refresh code.
 - **It reads only what it needs.** The credentials decoder skips the refresh token. The daemon never opens Claude Code's `.key` files.
-- **The token goes to one place.** It is sent only to `https://api.anthropic.com/api/oauth/usage`. The client refuses redirects. The daemon makes no other network connection and sends no telemetry.
+- **Each token goes to its provider.** The Claude Code token goes to `https://api.anthropic.com/api/oauth/usage`. The Codex token goes to `https://chatgpt.com/backend-api/wham/usage` when the user enables Codex. The client refuses redirects. The daemon sends no telemetry.
 - **The token never leaks.** It lives in a type that prints as a redaction marker in every format. It is never logged or stored.
 - **Every request identifies itself honestly** as `clankerwatch/<version>`. clankerwatch never poses as Claude Code.
 - **Requests stay rare.** The daemon asks at most every 2 minutes, and every 5 minutes by default. It uses Claude Code's own cached result whenever that is newer, and it honors the endpoint's backoff.

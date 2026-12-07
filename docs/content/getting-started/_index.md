@@ -17,6 +17,8 @@ What happens next:
 3. The daemon loads its saved state, reads Claude Code's files, and publishes a first snapshot before it touches the network. If Claude Code has cached usage recently, the bars appear at once.
 4. With no earlier data, the daemon makes its first request to the usage endpoint about 10 seconds after it starts. From then on it follows the [schedule](/how-it-works/#scheduling).
 
+For Codex, sign in with ChatGPT using `codex login` and enable **Show Codex usage** in the widget settings. See [Codex setup](/configuration/#codex) for credential storage and custom directories.
+
 Check that the daemon is running and what it would show:
 
 ```bash
@@ -43,7 +45,7 @@ The panel shows the first two limits your account has, each with a short label, 
 | With a session limit, such as Pro, Max, or an unverified Ultra account | **5h** for the current 5-hour session, and **7d** for the weekly limit |
 | Without a session limit, such as a verified Ultra account | **7d** for the weekly limit, and **Fable** for the weekly Fable limit |
 
-The other limits stay in the popup and the tooltip. Until the daemon has data, or while Claude Code is signed out, the panel shows a single **7d** row with a dash.
+When usage is available for Claude Code and Codex, the panel shows one labeled bar for each. Switch providers in the popup to see their full limits. Until the daemon has data, or while Claude Code is signed out, the panel shows a single **7d** row with a dash.
 
 On a vertical panel each percentage sits over its bar. Fonts and colors come from your Plasma theme. A bar turns to the theme's warning color at the lower [alert threshold](/configuration/#alert-thresholds) and to its critical color at the higher one, 80% and 95% by default.
 
@@ -51,8 +53,8 @@ On a vertical panel each percentage sits over its bar. Fonts and colors come fro
 | --- | --- |
 | Left click | Opens the popup |
 | Middle click | Asks the daemon for a refresh |
-| Hover | Shows a tooltip with every bar and its reset time |
-| Right click | **Refresh Now**, **Open Usage Page** (claude.ai), and **Configure Clanker Watch** |
+| Hover | Shows the limits and reset times, or a summary for each provider when Codex is enabled |
+| Right click | **Refresh Now**, **Open Usage Page** for the selected provider, and **Configure Clanker Watch** |
 
 ## The popup
 
@@ -62,7 +64,7 @@ The popup lists every limit the usage endpoint reports, in the order Claude Code
 
 When your plan has extra usage, a last row shows how much of the monthly limit you used, or that the limit was reached.
 
-The header shows your plan, such as "Pro", and two buttons: **Refresh** and **Open the claude.ai usage page**.
+The header shows your plan, such as "Pro", and two buttons: **Refresh** and **Open usage page**.
 
 The footer tells you how fresh the data is. On the left it shows "Updated 3 min ago", or the reason the data is older, such as "Rate limited · data from 12 min ago". On the right it shows when the next check or retry happens. When the whole Claude Code login lapses within three days, it shows "Login expires in …" instead.
 

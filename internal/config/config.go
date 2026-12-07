@@ -25,6 +25,9 @@ type Config struct {
 	// ClaudeDir is CLAUDE_CONFIG_DIR, or empty for Claude Code's default.
 	ClaudeDir string
 
+	// CodexHome is the Codex configuration directory override.
+	CodexHome string
+
 	// Home is the user's home directory.
 	Home string
 
@@ -54,6 +57,9 @@ type Config struct {
 
 	// NotifyAuth enables the alert for a login that needs attention.
 	NotifyAuth bool
+
+	// CodexEnabled enables Codex usage in hybrid mode.
+	CodexEnabled bool
 }
 
 const (
@@ -139,6 +145,8 @@ func Default(dirs Dirs) Config {
 		Thresholds:   DefaultThresholds(),
 		NotifyAuth:   true,
 		ClaudeDir:    "",
+		CodexHome:    "",
+		CodexEnabled: false,
 		Home:         dirs.Home,
 		StateDir:     dirs.AppStateDir(),
 		SettingsFile: "",
@@ -236,6 +244,23 @@ func ParseThresholds(value string) ([]float64, error) {
 	}
 
 	return NormalizeThresholds(thresholds)
+}
+
+// CodexCredentials returns the path to the Codex CLI login file.
+//
+// Returns:
+//   - string: the auth.json path in the configured Codex home.
+func (c Config) CodexCredentials() string {
+	dir := c.CodexHome
+	if dir == "" {
+		if c.Home == "" {
+			return ""
+		}
+
+		dir = filepath.Join(c.Home, ".codex")
+	}
+
+	return filepath.Join(dir, "auth.json")
 }
 
 // ColorThresholds returns the percentages at which bars turn to warning and

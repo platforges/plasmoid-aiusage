@@ -45,6 +45,9 @@ type Inputs struct {
 	// CacheOnly disables fetching.
 	CacheOnly bool
 
+	// SkipScope disables the Claude-specific profile scope check for Codex.
+	SkipScope bool
+
 	// Active reports Claude Code activity.
 	Active bool
 
@@ -179,7 +182,7 @@ func loginGate(in *Inputs) Gate {
 		return GateLoggedOut
 	case in.CredErr != nil:
 		return GateCredentials
-	case !in.OAuth.HasScope(profileScope):
+	case !in.SkipScope && !in.OAuth.HasScope(profileScope):
 		return GateScope
 	default:
 		return GateNone

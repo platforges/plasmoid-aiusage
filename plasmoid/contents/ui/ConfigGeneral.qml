@@ -35,6 +35,7 @@ KCM.SimpleKCM {
     // Keys the page edits, for the locked-settings message.
     readonly property var labels: ({
         mode: i18n("Data source"),
+        codexEnabled: i18n("Codex usage"),
         interval: i18n("Active interval"),
         idleInterval: i18n("Idle interval"),
         notify: i18n("Usage alerts"),
@@ -100,6 +101,9 @@ KCM.SimpleKCM {
         if (modeBox.currentValue !== undefined && modeBox.currentValue !== settings.mode) {
             out.mode = modeBox.currentValue;
         }
+        if (settings.codexEnabled !== undefined && codexBox.checked !== settings.codexEnabled) {
+            out.codexEnabled = codexBox.checked;
+        }
         if (intervalBox.value !== minutes(settings.intervalSeconds)) {
             out.intervalSeconds = intervalBox.value * 60;
         }
@@ -119,6 +123,7 @@ KCM.SimpleKCM {
     // Puts the daemon's values into the controls.
     function loadControls() {
         modeBox.currentIndex = Math.max(0, modeBox.indexOfValue(settings.mode));
+        codexBox.checked = settings.codexEnabled === true;
         intervalBox.value = minutes(settings.intervalSeconds);
         idleBox.value = minutes(settings.idleIntervalSeconds);
         notifyEnabled.checked = settings.notify.length > 0;
@@ -264,6 +269,24 @@ KCM.SimpleKCM {
                 : i18n("Reads Claude Code's login without changing it and asks the usage endpoint, using Claude Code's own result when it is newer.")
         }
 
+        QQC2.CheckBox {
+            id: codexBox
+            Kirigami.FormData.label: i18n("Providers:")
+            enabled: page.settings?.codexEnabled !== undefined && !page.locked("codexEnabled")
+            text: i18n("Show Codex usage")
+        }
+        QQC2.Label {
+            visible: codexBox.checked
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 22
+            wrapMode: Text.Wrap
+            font: Kirigami.Theme.smallFont
+            color: Kirigami.Theme.disabledTextColor
+            text: modeBox.currentValue === "cache-only"
+                ? i18n("Codex usage requires hybrid mode.")
+                : i18n("Sign in with ChatGPT using codex login. Clanker Watch reads Codex's saved login.")
+        }
+
         Item {
             Kirigami.FormData.isSection: true
         }
@@ -278,7 +301,9 @@ KCM.SimpleKCM {
                 to: 120
             }
             QQC2.Label {
-                text: i18np("minute while Claude Code is in use", "minutes while Claude Code is in use", intervalBox.value)
+                text: codexBox.checked
+                    ? i18np("minute for Codex and active Claude Code", "minutes for Codex and active Claude Code", intervalBox.value)
+                    : i18np("minute while Claude Code is in use", "minutes while Claude Code is in use", intervalBox.value)
             }
         }
         RowLayout {
@@ -290,7 +315,7 @@ KCM.SimpleKCM {
                 to: 1440
             }
             QQC2.Label {
-                text: i18np("minute while it is idle", "minutes while it is idle", idleBox.value)
+                text: i18np("minute while Claude Code is idle", "minutes while Claude Code is idle", idleBox.value)
             }
         }
 
@@ -325,7 +350,7 @@ KCM.SimpleKCM {
         QQC2.CheckBox {
             id: notifyAuthBox
             enabled: !page.locked("notifyAuth")
-            text: i18n("When the Claude Code login needs attention")
+            text: i18n("When a login needs attention")
         }
 
         Item {

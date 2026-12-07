@@ -34,7 +34,7 @@ func NewRoot(ctx context.Context, deps Dependencies) *cobra.Command {
 	opts := options.New()
 	root := &cobra.Command{
 		Use:   options.Name,
-		Short: "Claude Code subscription usage for the KDE Plasma panel",
+		Short: "Claude Code and Codex usage for the KDE Plasma panel",
 		Long: `clankerwatch publishes Claude Code subscription usage on the D-Bus session
 bus for a KDE Plasma widget: the weekly limits, the 5-hour session on accounts
 that have one, their reset times, and extra usage.
@@ -42,7 +42,8 @@ that have one, their reset times, and extra usage.
 It reads Claude Code's login without ever refreshing or writing it, calls the
 Anthropic usage endpoint at most every five minutes while Claude Code is
 active, and adopts Claude Code's own cached result whenever that is newer.
-Desktop notifications fire when usage crosses the alert thresholds.
+Enable Codex usage with --codex or in the widget settings. Desktop
+notifications fire when usage crosses the alert thresholds.
 
 Settings come from ~/.config/clankerwatch/config.yaml. An environment
 variable overrides the file, and a flag overrides both.`,

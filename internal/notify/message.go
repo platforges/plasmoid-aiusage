@@ -126,6 +126,19 @@ func AuthMessage() Message {
 	}
 }
 
+// CodexAuthMessage is the notification for a Codex login that needs attention.
+//
+// Returns:
+//   - Message: the notification.
+func CodexAuthMessage() Message {
+	message := AuthMessage()
+
+	message.Summary = "Codex login needs attention"
+	message.Body = "Usage bars are paused. Run codex login and sign in with ChatGPT."
+
+	return message
+}
+
 // Duration renders a countdown such as "1 hr 12 min" or "6 days".
 //
 // Parameters:

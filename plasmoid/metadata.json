@@ -9,7 +9,7 @@
             }
         ],
         "Category": "System Information",
-        "Description": "Claude Code subscription usage limits",
+        "Description": "Claude Code and Codex subscription usage limits",
         "Icon": "speedometer",
         "Id": "com.nickfedor.clankerwatch",
         "Name": "Clanker Watch",

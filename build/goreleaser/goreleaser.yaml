@@ -101,7 +101,7 @@ nfpms:
     vendor: Nicholas Fedor
     homepage: https://github.com/nicholas-fedor/clankerwatch
     maintainer: Nicholas Fedor <nick@nickfedor.com>
-    description: Claude Code subscription usage in the KDE Plasma panel.
+    description: Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel.
     license: AGPL-3.0-or-later
     formats:
       - deb

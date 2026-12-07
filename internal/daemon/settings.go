@@ -49,6 +49,9 @@ type settingsView struct {
 	// NotifyAuth enables the login alert.
 	NotifyAuth bool `json:"notifyAuth"`
 
+	// CodexEnabled enables Codex usage.
+	CodexEnabled bool `json:"codexEnabled"`
+
 	// Editable is false when the daemon cannot change settings, such as in
 	// demo mode or without a settings file path.
 	Editable bool `json:"editable"`
@@ -70,6 +73,9 @@ type settingsPatch struct {
 
 	// NotifyAuth enables the login alert.
 	NotifyAuth *bool `json:"notifyAuth"`
+
+	// CodexEnabled enables Codex usage.
+	CodexEnabled *bool `json:"codexEnabled"`
 }
 
 // settingsStore changes the settings file on behalf of the widget.
@@ -216,6 +222,7 @@ func (s *settingsStore) View() string {
 		IdleIntervalSeconds: int64(s.cfg.IdleInterval / time.Second),
 		MinIntervalSeconds:  int64(config.MinInterval / time.Second),
 		NotifyAuth:          s.cfg.NotifyAuth,
+		CodexEnabled:        s.cfg.CodexEnabled,
 		Editable:            s.editable(),
 	})
 	if err != nil {
@@ -347,6 +354,8 @@ func (p settingsPatch) file(locked map[string]string) (config.File, error) {
 		IdleInterval:    idle,
 		Notify:          notify,
 		NotifyAuth:      p.NotifyAuth,
+		CodexEnabled:    p.CodexEnabled,
+		CodexHome:       nil,
 		LogLevel:        nil,
 		ClaudeConfigDir: nil,
 		StateDir:        nil,
@@ -358,6 +367,7 @@ func (p settingsPatch) file(locked map[string]string) (config.File, error) {
 		config.KeyIdleInterval: p.IdleIntervalSeconds != nil,
 		config.KeyNotify:       p.Notify != nil,
 		config.KeyNotifyAuth:   p.NotifyAuth != nil,
+		config.KeyCodexEnabled: p.CodexEnabled != nil,
 	}
 
 	keys := make([]string, 0, len(present))

@@ -22,6 +22,9 @@ type Report struct {
 	// Credentials is Claude Code's credentials file.
 	Credentials string `json:"credentials"`
 
+	// CodexCredentials is the Codex credentials file when enabled.
+	CodexCredentials string `json:"codexCredentials,omitempty"`
+
 	// GlobalConfig is Claude Code's global config file.
 	GlobalConfig string `json:"globalConfig"`
 
@@ -61,18 +64,24 @@ type Report struct {
 // Returns:
 //   - Report: the report.
 func newReport(version string, cfg config.Config, paths claudecode.Paths, snapshot string) Report {
+	codexCredentials := ""
+	if cfg.CodexEnabled {
+		codexCredentials = cfg.CodexCredentials()
+	}
+
 	return Report{
-		Version:      version,
-		Mode:         cfg.Mode,
-		Credentials:  paths.Credentials,
-		GlobalConfig: paths.GlobalConfig,
-		Sessions:     paths.Sessions,
-		StateFile:    cfg.StateFile(),
-		SettingsFile: cfg.SettingsFile,
-		Snapshot:     json.RawMessage(snapshot),
-		Thresholds:   cfg.Thresholds,
-		Interval:     cfg.Interval,
-		IdleInterval: cfg.IdleInterval,
-		NotifyAuth:   cfg.NotifyAuth,
+		Version:          version,
+		Mode:             cfg.Mode,
+		Credentials:      paths.Credentials,
+		CodexCredentials: codexCredentials,
+		GlobalConfig:     paths.GlobalConfig,
+		Sessions:         paths.Sessions,
+		StateFile:        cfg.StateFile(),
+		SettingsFile:     cfg.SettingsFile,
+		Snapshot:         json.RawMessage(snapshot),
+		Thresholds:       cfg.Thresholds,
+		Interval:         cfg.Interval,
+		IdleInterval:     cfg.IdleInterval,
+		NotifyAuth:       cfg.NotifyAuth,
 	}
 }

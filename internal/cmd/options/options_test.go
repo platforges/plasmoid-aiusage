@@ -115,6 +115,8 @@ func TestResolveSettingsOverrides(t *testing.T) {
 		config.KeyNotifyAuth:      "false",
 		config.KeyLogLevel:        "debug",
 		config.KeyClaudeConfigDir: "/claude",
+		config.KeyCodexEnabled:    "true",
+		config.KeyCodexHome:       "/codex",
 		config.KeyStateDir:        "/state",
 	}
 

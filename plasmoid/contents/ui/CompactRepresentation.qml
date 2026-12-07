@@ -40,7 +40,7 @@ MouseArea {
     hoverEnabled: true
     opacity: usage.isStale ? 0.6 : 1
 
-    Accessible.name: i18n("Claude usage: %1", summary)
+    Accessible.name: i18nc("usage title and panel summary", "%1: %2", usage.title, summary)
     Accessible.role: Accessible.Button
 
     Layout.minimumWidth: vertical ? -1 : layout.implicitWidth

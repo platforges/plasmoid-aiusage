@@ -22,10 +22,11 @@ Right-click the widget and choose **Configure Clanker Watch**. The page changes 
 | Control | Setting |
 | --- | --- |
 | Data source | `mode`: the usage endpoint and Claude Code's cache, or Claude Code's cache only |
-| Check usage every … minutes while Claude Code is in use | `interval`, from the minimum of 2 up to 120 minutes |
+| Show Codex usage | `codexEnabled` |
+| Check usage every … minutes for Codex and active Claude Code | `interval`, from the minimum of 2 up to 120 minutes |
 | … minutes while it is idle | `idleInterval`, from the active interval up to 1440 minutes |
 | Notifications: When usage reaches … % | `notify`, a comma-separated list of thresholds. Clearing the check box turns threshold alerts off |
-| When the Claude Code login needs attention | `notifyAuth` |
+| When a login needs attention | `notifyAuth` |
 | Settings file | The file the daemon reads, for reference |
 
 Changes take effect when you press **Apply** or **OK**. The daemon writes them into `config.yaml`, keeps the file's comments, and applies them at once without a restart. If the result does not validate, it restores the previous file and the page shows the error.
@@ -38,13 +39,15 @@ The daemon reads `$XDG_CONFIG_HOME/clankerwatch/config.yaml`, which is `~/.confi
 
 ```yaml
 mode: hybrid        # or cache-only
-interval: 5m        # polling interval while Claude Code is active, at least 2m
+interval: 5m        # polling interval for Codex and active Claude Code, at least 2m
 idleInterval: 20m   # polling interval while it is idle
 notify: [80, 95]    # alert thresholds in percent, [] turns alerts off
-notifyAuth: true    # alert when the Claude Code login needs attention
+notifyAuth: true    # alert when a login needs attention
 logLevel: info      # debug, info, warn or error
 stateDir: ""        # default $XDG_STATE_HOME/clankerwatch
 claudeConfigDir: "" # only when Claude Code runs with CLAUDE_CONFIG_DIR
+codexEnabled: false # enable Codex in hybrid mode
+codexHome: ""       # default ~/.codex
 ```
 
 | Key | Default | Accepts |
@@ -55,8 +58,10 @@ claudeConfigDir: "" # only when Claude Code runs with CLAUDE_CONFIG_DIR
 | `notify` | `[80, 95]` | A list of percentages greater than 0 and at most 100. Order and duplicates do not matter. `[]` turns threshold alerts off. |
 | `notifyAuth` | `true` | `true` or `false`. |
 | `logLevel` | `info` | `debug`, `info`, `warn`, or `error`, in any case. |
-| `stateDir` | `$XDG_STATE_HOME/clankerwatch` | A directory for `state.json`. An empty string keeps the default. |
+| `stateDir` | `$XDG_STATE_HOME/clankerwatch` | A directory for `state.json` and `codex-state.json`. An empty string keeps the default. |
 | `claudeConfigDir` | Claude Code's default | The directory Claude Code uses when you run it with `CLAUDE_CONFIG_DIR`. |
+| `codexEnabled` | `false` | `true` or `false`. |
+| `codexHome` | `~/.codex` | The directory holding Codex's `auth.json`. |
 
 The file is read strictly. Unknown keys, duplicate keys, values of the wrong type, a second YAML document, and YAML anchors or aliases are errors that name the problem, so a typo never passes silently. A file holding only comments holds no settings.
 
@@ -92,6 +97,8 @@ Each key has an environment variable and a flag:
 | `logLevel` | `CLANKERWATCH_LOG_LEVEL` | `--log-level` |
 | `stateDir` | `CLANKERWATCH_STATE_DIR` | `--state-dir` |
 | `claudeConfigDir` | `CLAUDE_CONFIG_DIR` | `--claude-config-dir` |
+| `codexEnabled` | `CLANKERWATCH_CODEX_ENABLED` | `--codex` |
+| `codexHome` | `CODEX_HOME` | `--codex-home` |
 
 `notify` takes a comma-separated list in a variable or flag, such as `80,95`. An empty value turns threshold alerts off.
 
@@ -118,6 +125,14 @@ Then restart the daemon, because a reload re-reads only the settings file, not t
 ```bash
 systemctl --user restart clankerwatch
 ```
+
+## Codex
+
+1. Run `codex login` and sign in with ChatGPT on the same desktop user account. For this integration, Codex must have a file-backed login for a workspace served by the standard ChatGPT backend. See [Codex credential storage](https://learn.chatgpt.com/docs/auth#credential-storage).
+2. Enable **Show Codex usage** in the widget settings or set `codexEnabled: true` in the YAML file. Choose **hybrid** mode to fetch Codex limits.
+3. When Codex uses a custom home directory, set `codexHome` in Clanker Watch's settings file or pass `CODEX_HOME` to the daemon. The daemon looks for `auth.json` there.
+
+The **Codex** tab shows subscription quota windows. Clanker Watch supports locally saved ChatGPT access tokens. API-key billing, OS-keyring-only and in-memory logins, and custom backend routing are outside this integration. Cache-only mode pauses the Codex tab.
 
 ## Locked keys
 
