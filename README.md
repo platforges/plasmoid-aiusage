@@ -1,7 +1,7 @@
 <!-- markdownlint-disable no-inline-html first-line-heading -->
 <div align="center">
 <h1>plasmoid-aiusage</h1>
-<img src="https://platforges.github.io/plasmoid-aiusage/images/screenshot.png" alt="The AI Usage popup cycling through its states" width="404">
+<img src="https://platforges.github.io/plasmoid-aiusage/images/screenshot.png" alt="The AI Usage popup cycling through its states" width="800">
 <p>
   <a href="https://github.com/platforges/plasmoid-aiusage/releases/latest"><img src="https://img.shields.io/github/v/release/platforges/plasmoid-aiusage?color=green" alt="GitHub release"></a>
   <img src="https://img.shields.io/github/go-mod/go-version/platforges/plasmoid-aiusage?color=00ADD8" alt="Go version">
