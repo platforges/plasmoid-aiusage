@@ -6,7 +6,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-08
+
+### Added
+
+- **Breaking:** Rename the project to plasmoid-aiusage by @OctavioBR
+- **plasmoid:** Adopt system monitor styling and background toggle by @OctavioBR
+- **plasmoid:** Add appearance settings for colors, both providers and compact mode by @OctavioBR
+- **plasmoid:** Support Plasma 6.3 by @OctavioBR
+- Show codex subscription usage alongside claude code by @OctavioBR
+
+### Changed
+
+- Build docs into github pages through actions by @OctavioBR
+- Replace actionlint usage by reviewdog by @OctavioBR
+
+### Continuous Integration
+
+- Drop upstream-specific workflows and actions by @OctavioBR
 
 ### Chores
 
@@ -116,7 +133,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Compare Releases
 
-- [unreleased](https://github.com/nicholas-fedor/clankerwatch/compare/v0.1.4...HEAD)
+- [0.2.0](https://github.com/platforges/plasmoid-aiusage/compare/v0.1.4...v0.2.0)
 - [0.1.4](https://github.com/nicholas-fedor/clankerwatch/compare/v0.1.3...v0.1.4)
 - [0.1.3](https://github.com/nicholas-fedor/clankerwatch/compare/v0.1.2...v0.1.3)
 - [0.1.2](https://github.com/nicholas-fedor/clankerwatch/compare/v0.1.1...v0.1.2)
