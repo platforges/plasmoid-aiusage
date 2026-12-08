@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package main
@@ -240,8 +241,8 @@ func Test_cobraExtractor_buildIndex(t *testing.T) {
 		Description: "Manage config.",
 		HasSubs:     true,
 		SubCommands: []subCommandEntry{
-			{Name: "edit", Description: "Edit config", URL: "/cli-reference/config/edit/"},
-			{Name: "show", Description: "Show config", URL: "/cli-reference/config/show/"},
+			{Name: "edit", Description: "Edit config", URL: "./config/edit/"},
+			{Name: "show", Description: "Show config", URL: "./config/show/"},
 		},
 	}, index.Sections[0])
 	assert.Equal(t, sectionEntry{
@@ -249,7 +250,7 @@ func Test_cobraExtractor_buildIndex(t *testing.T) {
 		Title:       "Run",
 		Description: "Run something by name.",
 		HasSubs:     false,
-		SubCommands: []subCommandEntry{{Name: "run", Description: "Run something", URL: "/cli-reference/run/"}},
+		SubCommands: []subCommandEntry{{Name: "run", Description: "Run something", URL: "./run/"}},
 	}, index.Sections[1])
 }
 

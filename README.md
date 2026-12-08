@@ -1,25 +1,19 @@
 <!-- markdownlint-disable no-inline-html first-line-heading -->
 <div align="center">
-
-<img src="docs/static/images/demo.gif" alt="The AI Usage popup cycling through its states" width="404">
-
 <h1>plasmoid-aiusage</h1>
-
+<img src="https://platforges.github.io/plasmoid-aiusage/images/screenshot.png" alt="The AI Usage popup cycling through its states" width="404">
 <p>
-  <a href="https://github.com/platforges/plasmoid-aiusage/releases/latest"><img src="https://img.shields.io/github/v/release/platforges/plasmoid-aiusage" alt="GitHub release"></a>
-  <img src="https://img.shields.io/github/go-mod/go-version/platforges/plasmoid-aiusage" alt="Go version">
+  <a href="https://github.com/platforges/plasmoid-aiusage/releases/latest"><img src="https://img.shields.io/github/v/release/platforges/plasmoid-aiusage?color=green" alt="GitHub release"></a>
+  <img src="https://img.shields.io/github/go-mod/go-version/platforges/plasmoid-aiusage?color=00ADD8" alt="Go version">
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/license-AGPL--3.0--or--later-blue" alt="License: AGPL-3.0-or-later"></a>
 </p>
-
 <p><strong>Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel.</strong></p>
-
 <p>
-  <a href="https://github.com/platforges/plasmoid-aiusage/tree/main/docs/content">Documentation</a> ·
-  <a href="#installation">Installation</a> ·
-  <a href="https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/configuration/_index.md">Configuration</a> ·
+  <a href="https://platforges.github.io/plasmoid-aiusage/">Documentation</a> ·
+  <a href="https://platforges.github.io/plasmoid-aiusage/installation/">Installation</a> ·
+  <a href="https://platforges.github.io/plasmoid-aiusage/configuration/">Configuration</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
-
 </div>
 
 ## Overview
@@ -31,7 +25,7 @@ AI Usage is a KDE Plasma widget that shows usage limits for Claude Code and Open
 
 ## Quickstart
 
-1. Install a [release package](#release-packages) or [install from source](#from-source) with `task install`.
+1. Install a [release package](https://platforges.github.io/plasmoid-aiusage/installation/#release-packages) or [install from source](https://platforges.github.io/plasmoid-aiusage/installation/#from-source) with `task install`.
 2. Right-click the panel, choose **Add Widgets**, and add **AI Usage**. The widget starts its background service on its own, so there is nothing to enable.
 3. Use Claude Code as usual. For Codex, run `codex login`, sign in with ChatGPT, and enable **Show Codex usage** in **Configure AI Usage**. A left click opens the popup.
 
@@ -68,7 +62,7 @@ Every [release](https://github.com/platforges/plasmoid-aiusage/releases/latest) 
   ```
 
 > [!TIP]
-> Releases are signed. See [Verify a download](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/installation/_index.md#verify-a-download) to check one before installing it.
+> Releases are signed. See [Verify a download](https://platforges.github.io/plasmoid-aiusage/installation/#verify-a-download) to check one before installing it.
 
 ### From source
 
@@ -87,23 +81,23 @@ task uninstall   # remove everything except your settings and state
 - Bars turn to the theme's warning and critical colors at the alert thresholds, 80% and 95% by default, and a desktop notification fires when usage crosses them.
 - Fonts and colors follow your Plasma theme.
 
-If something looks wrong, see [troubleshooting](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/troubleshooting/_index.md). The [CLI reference](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/cli-reference/_index.md) covers the `plasmoid-aiusage` command.
+If something looks wrong, see [troubleshooting](https://platforges.github.io/plasmoid-aiusage/troubleshooting/). The [CLI reference](https://platforges.github.io/plasmoid-aiusage/cli-reference/) covers the `plasmoid-aiusage` command.
 
 ## Configuration
 
 <p align="center">
-  <img src="docs/static/images/settings.png" alt="The settings page" width="633">
+  <img src="https://platforges.github.io/plasmoid-aiusage/images/settings.png" alt="The settings page" width="633">
 </p>
 
-Right-click the widget and choose **Configure AI Usage…** to change the data source, the polling intervals, and the notifications. The **Appearance** page sets a bar color for each provider, shows Claude and Codex together in the popup, and turns on a compact panel mode with one colored percentage per provider. See the [configuration guide](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/configuration/_index.md) for the settings file, environment variables, and flags.
+Right-click the widget and choose **Configure AI Usage…** to change the data source, the polling intervals, and the notifications. The **Appearance** page sets a bar color for each provider, shows Claude and Codex together in the popup, and turns on a compact panel mode with one colored percentage per provider. See the [configuration guide](https://platforges.github.io/plasmoid-aiusage/configuration/) for the settings file, environment variables, and flags.
 
 ## How it works
 
 In the default **hybrid** mode, the daemon reads Claude Code's login from `~/.claude/.credentials.json` without ever writing it, and never refreshes the token, because a refresh would sign Claude Code out. It identifies itself honestly, sends the token only to `api.anthropic.com`, and backs off when the endpoint rate limits it. The widget only renders what the daemon publishes on the session bus. It starts no processes and never polls.
 
-Codex is opt-in and uses `auth.json` from the Codex home directory. The daemon reads the access token and checks Codex quota windows at the configured interval. Codex handles sign-in and renewal. See [Codex setup](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/configuration/_index.md#codex).
+Codex is opt-in and uses `auth.json` from the Codex home directory. The daemon reads the access token and checks Codex quota windows at the configured interval. Codex handles sign-in and renewal. See [Codex setup](https://platforges.github.io/plasmoid-aiusage/configuration/#codex).
 
-Anthropic's terms do not cover personal read-only use of Claude Code's login. Hybrid mode keeps that use minimal, and **cache-only** mode avoids it entirely. See [how it works](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/how-it-works/_index.md) and [security](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/security/_index.md) for the details.
+Anthropic's terms do not cover personal read-only use of Claude Code's login. Hybrid mode keeps that use minimal, and **cache-only** mode avoids it entirely. See [how it works](https://platforges.github.io/plasmoid-aiusage/how-it-works/) and [security](https://platforges.github.io/plasmoid-aiusage/security/) for the details.
 
 ## Contributing
 

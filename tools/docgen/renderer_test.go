@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package main
@@ -34,6 +35,7 @@ func Test_hugoRenderer_RenderCommand(t *testing.T) {
 
 	doc := &commandDoc{
 		Name:        "get",
+		FullPath:    "tool get",
 		Title:       "Get",
 		Description: "Read a value: the first one",
 		Long:        "Read a value.",
@@ -67,6 +69,7 @@ func Test_hugoRenderer_RenderCommand(t *testing.T) {
 		"## Global options\n\n"
 
 	assert.Contains(t, string(content), want)
+	assert.Contains(t, string(content), "[Configuration](../../configuration/)")
 	assert.Contains(t, string(content), "| `--verbose` |  | `false` | bool | log more |\n")
 }
 
@@ -85,7 +88,7 @@ func Test_hugoRenderer_RenderIndex(t *testing.T) {
 		Long:        "Tool does things.",
 		Sections: []sectionEntry{{
 			Name:        "run",
-			SubCommands: []subCommandEntry{{Name: "run", Description: "Run it", URL: "/cli-reference/run/"}},
+			SubCommands: []subCommandEntry{{Name: "run", Description: "Run it", URL: "./run/"}},
 		}},
 		Examples: []exampleDoc{{Title: "Run.", Code: "tool run"}},
 		Flags:    []flagDoc{{Name: "mode", Default: "fast", Type: "string", Usage: "the mode"}},
@@ -101,7 +104,8 @@ func Test_hugoRenderer_RenderIndex(t *testing.T) {
 	assert.Contains(t, page, "title: \"CLI Reference\"\n")
 	assert.Contains(t, page, "Complete command reference for tool")
 	assert.Contains(t, page, "Tool does things.")
-	assert.Contains(t, page, "| [run](/cli-reference/run/) | Run it |\n")
+	assert.Contains(t, page, "| [run](./run/) | Run it |\n")
+	assert.Contains(t, page, "[Configuration](../configuration/)")
 	assert.Contains(t, page, "### Run.\n\n```bash\ntool run\n```\n")
 	assert.Contains(t, page, "| `--mode` |  | `fast` | string | the mode |\n")
 }

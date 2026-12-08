@@ -16,7 +16,7 @@ Open an issue on [GitHub](https://github.com/platforges/plasmoid-aiusage/issues)
 - The output of `plasmoid-aiusage status`.
 - The daemon's log from around the time of the problem. `journalctl --user -u plasmoid-aiusage -n 50` prints it.
 
-[Troubleshooting](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/troubleshooting/_index.md) explains how to turn on debug logging. The token never appears in the log at any level. The log and the status output do show your file paths. Review them before you share them.
+[Troubleshooting](https://platforges.github.io/plasmoid-aiusage/troubleshooting/) explains how to turn on debug logging. The token never appears in the log at any level. The log and the status output do show your file paths. Review them before you share them.
 
 ### Security issues
 
@@ -82,7 +82,7 @@ Pull request checks run the Go tests, the linters, `task modernize`, `task polic
 
 ### How it fits together
 
-plasmoid-aiusage has two halves that talk over the D-Bus session bus. The daemon owns all logic and publishes one JSON snapshot. The widget only renders that snapshot. [How it works](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/how-it-works/_index.md) describes the architecture and the D-Bus contract in full.
+plasmoid-aiusage has two halves that talk over the D-Bus session bus. The daemon owns all logic and publishes one JSON snapshot. The widget only renders that snapshot. [How it works](https://platforges.github.io/plasmoid-aiusage/how-it-works/) describes the architecture and the D-Bus contract in full.
 
 | Path | Holds |
 | --- | --- |
@@ -120,7 +120,7 @@ These rules take priority over every other goal:
 - **The widget only renders.** It starts no processes and never polls. Its one timer updates countdown text.
 - **The bus name is the same everywhere.** `task policy-check` compares `io.github.platforges.AIUsage1` across the files that name it.
 
-[Security](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/security/_index.md) explains each rule for users.
+[Security](https://platforges.github.io/plasmoid-aiusage/security/) explains each rule for users.
 
 ### Dependencies
 

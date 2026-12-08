@@ -47,7 +47,7 @@ Anthropic's terms do not cover personal, read-only use of Claude Code's login by
 
 ## Cache-only mode
 
-If you prefer that no program other than Claude Code use its login, set `mode: cache-only`. The daemon skips both providers' credential files and network requests. It shows the usage Claude Code cached in `~/.claude.json`, which is as fresh as Claude Code's own last fetch. See [Configuration](/configuration/#cache-only-mode).
+If you prefer that no program other than Claude Code use its login, set `mode: cache-only`. The daemon skips both providers' credential files and network requests. It shows the usage Claude Code cached in `~/.claude.json`, which is as fresh as Claude Code's own last fetch. See [Configuration](../configuration/#cache-only-mode).
 
 ## The daemon's own files
 
@@ -98,7 +98,7 @@ ReadWritePaths=/path/to/state
 
 ## Releases
 
-Release binaries are static, built with `CGO_ENABLED=0` and `-trimpath`. Each release publishes SBOMs and a `checksums.txt` signed with keyless Sigstore cosign. [Installation](/installation/#verify-a-download) shows how to verify a download.
+Release binaries are static, built with `CGO_ENABLED=0` and `-trimpath`. Each release publishes SBOMs and a `checksums.txt` signed with keyless Sigstore cosign. [Installation](../installation/#verify-a-download) shows how to verify a download.
 
 ## Reporting a vulnerability
 

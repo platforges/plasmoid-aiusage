@@ -66,7 +66,7 @@ The daemon found no `.credentials.json`, or the file has no subscription login, 
 1. Run `claude` in a terminal and sign in with `/login`, using your Claude subscription.
 2. The bars appear within 2 minutes, with no restart needed.
 
-If Claude Code is signed in but the daemon still reports `logged_out`, it is probably looking in the wrong directory. `plasmoid-aiusage status` shows the credentials path it uses. If you run Claude Code with `CLAUDE_CONFIG_DIR`, give the daemon the same directory with the `claudeConfigDir` key. See [Configuration](/configuration/#environment-variables-and-flags).
+If Claude Code is signed in but the daemon still reports `logged_out`, it is probably looking in the wrong directory. `plasmoid-aiusage status` shows the credentials path it uses. If you run Claude Code with `CLAUDE_CONFIG_DIR`, give the daemon the same directory with the `claudeConfigDir` key. See [Configuration](../configuration/#environment-variables-and-flags).
 
 After 10 minutes in this state you get one notification, unless `notifyAuth` is off.
 
@@ -74,7 +74,7 @@ After 10 minutes in this state you get one notification, unless `notifyAuth` is 
 
 The footer says "Paused until Claude Code is used again".
 
-This is normal and needs no action. Claude Code's access token is about to expire, and only Claude Code may refresh it, because refresh tokens are single use. The daemon stops calling the endpoint until the token is fresh again. The next time you use Claude Code, it refreshes the token and the daemon resumes within 2 minutes. Until then the bars keep the last data, and they still update whenever Claude Code caches new usage. See [Security](/security/#it-never-refreshes-the-token).
+This is normal and needs no action. Claude Code's access token is about to expire, and only Claude Code may refresh it, because refresh tokens are single use. The daemon stops calling the endpoint until the token is fresh again. The next time you use Claude Code, it refreshes the token and the daemon resumes within 2 minutes. Until then the bars keep the last data, and they still update whenever Claude Code caches new usage. See [Security](../security/#it-never-refreshes-the-token).
 
 This state never triggers a notification.
 
@@ -88,7 +88,7 @@ Meanwhile the bars keep the last data, and any newer usage that Claude Code fetc
 
 - Leave `interval` at its default of 5 minutes or raise it.
 - Avoid requesting refreshes repeatedly. The daemon already ignores refreshes closer than 2 minutes apart.
-- Consider [cache-only mode](/configuration/#cache-only-mode), which never calls the endpoint.
+- Consider [cache-only mode](../configuration/#cache-only-mode), which never calls the endpoint.
 
 A 403 that is not a scope error also counts as a rate limit, as it does for Claude Code.
 
@@ -161,4 +161,4 @@ systemctl --user restart plasmoid-aiusage
 | --- | --- |
 | plasmoid-aiusage isn't running. The settings appear once the service starts. | The page reads the settings from the daemon. Start it as described in [The service is not running](#the-service-is-not-running) |
 | The service is running in demo mode, so settings can't be changed. | Stop `plasmoid-aiusage demo` and start the real daemon |
-| Set by an environment variable or command-line flag: … | Those keys are [locked](/configuration/#locked-keys). Change the variable or flag instead |
+| Set by an environment variable or command-line flag: … | Those keys are [locked](../configuration/#locked-keys). Change the variable or flag instead |

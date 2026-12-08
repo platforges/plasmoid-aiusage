@@ -41,7 +41,7 @@ menus:
       weight: 7
       params:
         type: theme-toggle
-        label: true
+        label: false
 
 # https://gohugo.io/configuration/module/
 module:

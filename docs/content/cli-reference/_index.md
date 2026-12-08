@@ -26,11 +26,11 @@ The systemd user unit runs `serve`, so you rarely run it yourself. `status` is t
 
 | Command | Description |
 | --- | --- |
-| [demo](/cli-reference/demo/) | Replay canned usage states for widget development |
-| [notify-test](/cli-reference/notify-test/) | Send a sample desktop notification |
-| [serve](/cli-reference/serve/) | Run the daemon |
-| [status](/cli-reference/status/) | Print the settings and the current snapshot |
-| [version](/cli-reference/version/) | Print version |
+| [demo](./demo/) | Replay canned usage states for widget development |
+| [notify-test](./notify-test/) | Send a sample desktop notification |
+| [serve](./serve/) | Run the daemon |
+| [status](./status/) | Print the settings and the current snapshot |
+| [version](./version/) | Print version |
 
 ## Examples
 
@@ -54,7 +54,7 @@ plasmoid-aiusage demo --notify ""
 
 ## Global options
 
-Every command accepts these settings flags. A flag overrides its environment variable, which overrides the settings file. See [Configuration](/configuration/) for the details.
+Every command accepts these settings flags. A flag overrides its environment variable, which overrides the settings file. See [Configuration](../configuration/) for the details.
 
 | Flag | Short | Default | Type | Description |
 | --- | --- | --- | --- | --- |

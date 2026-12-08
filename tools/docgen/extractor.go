@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package main
@@ -15,7 +16,7 @@ import (
 
 // cobraExtractor builds documentation data from cobra command metadata.
 type cobraExtractor struct {
-	// urlBase is the site path of the CLI reference, with slashes on both ends.
+	// urlBase is the prefix for links from the CLI reference index.
 	urlBase string
 }
 
@@ -27,8 +28,8 @@ const (
 	ellipsis = "..."
 	// indexTitle is the CLI reference index page title.
 	indexTitle = "CLI Reference"
-	// referenceURL is the site path of the CLI reference.
-	referenceURL = "/cli-reference/"
+	// referenceURL is the CLI reference path relative to its index page.
+	referenceURL = "./"
 	// paragraphBreak separates paragraphs in help and example text.
 	paragraphBreak = "\n\n"
 	// commentPrefix starts an example's title line.

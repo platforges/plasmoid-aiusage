@@ -16,7 +16,7 @@ plasmoid-aiusage notify-test
 
 ## Global options
 
-These settings flags are accepted by every command. See [Configuration](/configuration/) for how they combine with environment variables and the settings file.
+These settings flags are accepted by every command. See [Configuration](../../configuration/) for how they combine with environment variables and the settings file.
 
 | Flag | Short | Default | Type | Description |
 | --- | --- | --- | --- | --- |

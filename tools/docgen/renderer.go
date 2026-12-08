@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package main
@@ -123,6 +124,7 @@ func parseTemplate(name string) (*template.Template, error) {
 	tmpl, err := template.New(name).Funcs(template.FuncMap{
 		"cell":       tableCell,
 		"code":       inlineCode,
+		"configLink": configurationLink,
 		"defaultVal": defaultValue,
 		"yaml":       yamlString,
 	}).ParseFS(templateFS, "templates/"+name)
@@ -131,6 +133,17 @@ func parseTemplate(name string) (*template.Template, error) {
 	}
 
 	return tmpl, nil
+}
+
+// configurationLink returns the configuration URL relative to a command page.
+//
+// Parameters:
+//   - commandPath: the space-delimited command path, starting with the root name.
+//
+// Returns:
+//   - string: the relative URL, with one parent directory per path component.
+func configurationLink(commandPath string) string {
+	return strings.Repeat("../", len(strings.Fields(commandPath))) + "configuration/"
 }
 
 // defaultValue returns a flag's default as Markdown inline code.

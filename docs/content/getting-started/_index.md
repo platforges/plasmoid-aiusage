@@ -4,7 +4,7 @@ description: What happens the first time the widget loads, how the daemon starts
 weight: 1
 ---
 
-This page assumes plasmoid-aiusage is [installed](/installation/) and Claude Code is signed in on the same user account. If you have never used Claude Code on this machine, run `claude` in a terminal and sign in with `/login` first.
+This page assumes plasmoid-aiusage is [installed](../installation/) and Claude Code is signed in on the same user account. If you have never used Claude Code on this machine, run `claude` in a terminal and sign in with `/login` first.
 
 ## First run
 
@@ -15,9 +15,9 @@ What happens next:
 1. The widget reads the daemon's properties on the D-Bus session bus.
 2. Nothing owns the bus name `io.github.platforges.AIUsage1` yet, so D-Bus asks systemd to start `plasmoid-aiusage.service`, which runs `plasmoid-aiusage serve`.
 3. The daemon loads its saved state, reads Claude Code's files, and publishes a first snapshot before it touches the network. If Claude Code has cached usage recently, the bars appear at once.
-4. With no earlier data, the daemon makes its first request to the usage endpoint about 10 seconds after it starts. From then on it follows the [schedule](/how-it-works/#scheduling).
+4. With no earlier data, the daemon makes its first request to the usage endpoint about 10 seconds after it starts. From then on it follows the [schedule](../how-it-works/#scheduling).
 
-For Codex, sign in with ChatGPT using `codex login` and enable **Show Codex usage** in the widget settings. See [Codex setup](/configuration/#codex) for credential storage and custom directories.
+For Codex, sign in with ChatGPT using `codex login` and enable **Show Codex usage** in the widget settings. See [Codex setup](../configuration/#codex) for credential storage and custom directories.
 
 Check that the daemon is running and what it would show:
 
@@ -36,7 +36,7 @@ The unit belongs to `graphical-session.target`, so it stops when you log out. If
 
 ## The panel
 
-![The panel view at normal, warning, and critical usage](/images/panel.png)
+![The panel view at normal, warning, and critical usage](../images/panel.png)
 
 The panel shows the first two limits your account has, each with a short label, a bar, and a percentage. Which limits those are depends on what the usage endpoint reports for your account:
 
@@ -47,7 +47,7 @@ The panel shows the first two limits your account has, each with a short label, 
 
 When usage is available for Claude Code and Codex, the panel shows one labeled bar for each. Switch providers in the popup to see their full limits. Until the daemon has data, or while Claude Code is signed out, the panel shows a single **7d** row with a dash.
 
-On a vertical panel each percentage sits over its bar. Fonts and colors come from your Plasma theme. A bar turns to the theme's warning color at the lower [alert threshold](/configuration/#alert-thresholds) and to its critical color at the higher one, 80% and 95% by default.
+On a vertical panel each percentage sits over its bar. Fonts and colors come from your Plasma theme. A bar turns to the theme's warning color at the lower [alert threshold](../configuration/#alert-thresholds) and to its critical color at the higher one, 80% and 95% by default.
 
 | Action | Effect |
 | --- | --- |
@@ -58,7 +58,7 @@ On a vertical panel each percentage sits over its bar. Fonts and colors come fro
 
 ## The popup
 
-![The popup with the session, weekly, and per-model limits](/images/popup.png)
+![The popup with the session, weekly, and per-model limits](../images/popup.png)
 
 The popup lists every limit the usage endpoint reports, in the order Claude Code's `/usage` shows them. That includes the session on accounts that have one, the weekly limit for all models, and any per-model weekly limits. Each row shows the label, the percentage used, and when the window resets, such as "Resets in 2 hr 14 min".
 
@@ -68,11 +68,11 @@ The header shows your plan, such as "Pro", and two buttons: **Refresh** and **Op
 
 The footer tells you how fresh the data is. On the left it shows "Updated 3 min ago", or the reason the data is older, such as "Rate limited · data from 12 min ago". On the right it shows when the next check or retry happens. When the whole Claude Code login lapses within three days, it shows "Login expires in …" instead.
 
-When there is nothing trustworthy to show, the bars are replaced by a message saying what is wrong and what to do, such as "Claude Code isn't signed in". [Troubleshooting](/troubleshooting/) explains each one.
+When there is nothing trustworthy to show, the bars are replaced by a message saying what is wrong and what to do, such as "Claude Code isn't signed in". [Troubleshooting](../troubleshooting/) explains each one.
 
 The popup also covers warning levels, extra usage, rate limiting, and a missing login:
 
-![The popup in its warning, extra usage, rate limited, and signed out states](/images/states.png)
+![The popup in its warning, extra usage, rate limited, and signed out states](../images/states.png)
 
 ### Refreshing
 
@@ -105,5 +105,5 @@ The flags turn off notifications for the demo. Press Ctrl+C to stop it, then sta
 
 ## Next
 
-- [Configuration](/configuration/) to change the data source, the polling intervals, or the alerts.
-- [How it works](/how-it-works/) for what the daemon reads and when it calls the endpoint.
+- [Configuration](../configuration/) to change the data source, the polling intervals, or the alerts.
+- [How it works](../how-it-works/) for what the daemon reads and when it calls the endpoint.

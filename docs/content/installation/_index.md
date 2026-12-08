@@ -10,7 +10,7 @@ weight: 2
 | --- | --- |
 | KDE Plasma | 6.3 or later. The widget declares Plasma API 6.3 as its minimum. |
 | systemd user session | The daemon runs as a systemd user unit that D-Bus starts on demand. |
-| Provider login | A Claude Code subscription login or a file-backed ChatGPT login in the Codex CLI. See [Codex setup](/configuration/#codex). |
+| Provider login | A Claude Code subscription login or a file-backed ChatGPT login in the Codex CLI. See [Codex setup](../configuration/#codex). |
 | Architecture | Linux on `amd64` or `arm64`. |
 
 The daemon is a static binary with no runtime dependencies. The widget uses only modules that ship with Plasma.
@@ -112,7 +112,7 @@ After pulling new changes, `task update` reinstalls, restarts the daemon, and re
 
 1. Right-click an empty part of a panel and choose **Add Widgets**.
 2. Search for **AI Usage** and drag it onto the panel, or double-click it.
-3. The panel shows your limits as soon as the daemon has data. [Getting started](/getting-started/) explains the first run.
+3. The panel shows your limits as soon as the daemon has data. [Getting started](../getting-started/) explains the first run.
 
 If AI Usage is missing from the list right after installing, restart plasmashell so it rescans its widgets:
 

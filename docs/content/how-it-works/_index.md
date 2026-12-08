@@ -60,7 +60,7 @@ The snapshot's `source` field says which one the current data came from: `api` o
 
 ### Cache-only mode
 
-In cache-only mode the daemon never reads `.credentials.json` and never uses the network. Only Claude Code's cache feeds the bars, so they are as fresh as Claude Code's last fetch. See [Configuration](/configuration/#cache-only-mode).
+In cache-only mode the daemon never reads `.credentials.json` and never uses the network. Only Claude Code's cache feeds the bars, so they are as fresh as Claude Code's last fetch. See [Configuration](../configuration/#cache-only-mode).
 
 ### Adopting Claude Code's cache
 

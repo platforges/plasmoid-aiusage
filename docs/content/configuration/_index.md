@@ -15,7 +15,7 @@ A flag overrides its environment variable, which overrides the settings file. Th
 
 ## The settings page
 
-![The settings page with the data source, polling intervals, and notifications](/images/settings.png)
+![The settings page with the data source, polling intervals, and notifications](../images/settings.png)
 
 Right-click the widget and choose **Configure AI Usage**. The page changes the settings file for you:
 
@@ -31,7 +31,7 @@ Right-click the widget and choose **Configure AI Usage**. The page changes the s
 
 Changes take effect when you press **Apply** or **OK**. The daemon writes them into `config.yaml`, keeps the file's comments, and applies them at once without a restart. If the result does not validate, it restores the previous file and the page shows the error.
 
-The page shows the daemon's own view of the settings, so it needs the daemon to be running. While the daemon runs in [demo mode](/getting-started/#demo-mode), the page is read-only.
+The page shows the daemon's own view of the settings, so it needs the daemon to be running. While the daemon runs in [demo mode](../getting-started/#demo-mode), the page is read-only.
 
 ### Appearance
 
@@ -160,7 +160,7 @@ In `cache-only` mode the daemon never reads Claude Code's credentials and never 
 
 Until Claude Code has cached anything, the widget shows "No usage data yet". The daemon still watches the file and picks up each new cache within 2 minutes.
 
-Use cache-only mode when you do not want any program other than Claude Code to use its login. [Security](/security/) explains the trade-off.
+Use cache-only mode when you do not want any program other than Claude Code to use its login. [Security](../security/) explains the trade-off.
 
 ## Alert thresholds
 
@@ -179,4 +179,4 @@ Credit balances are shown but never alerted on.
 
 `interval` applies while Claude Code is in use, and `idleInterval` while it is not. Claude Code counts as in use when one of its session files changed in the last 10 minutes, or a session is busy in a running process.
 
-The floor of 2 minutes protects the usage endpoint's rate limit, which Claude Code shares. Shorter intervals rarely help: whenever Claude Code fetches usage itself, the daemon picks up that result for free. [How it works](/how-it-works/#scheduling) describes the full schedule.
+The floor of 2 minutes protects the usage endpoint's rate limit, which Claude Code shares. Shorter intervals rarely help: whenever Claude Code fetches usage itself, the daemon picks up that result for free. [How it works](../how-it-works/#scheduling) describes the full schedule.

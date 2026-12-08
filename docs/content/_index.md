@@ -8,7 +8,7 @@ cascade:
 
 **plasmoid-aiusage** puts Claude Code and OpenAI Codex subscription limits in the KDE Plasma panel. The popup shows each provider's usage and reset times. The panel shows one bar per provider when both have data.
 
-{{< video name="demo" poster="/images/popup.png" alt="The AI Usage popup cycling through normal, warning, critical, extra usage, rate limited, paused, and signed out states" >}}
+{{< video name="demo" poster="images/popup.png" alt="The AI Usage popup cycling through normal, warning, critical, extra usage, rate limited, paused, and signed out states" >}}
 
 It has two parts:
 
@@ -19,11 +19,11 @@ It has two parts:
 
 In the default **hybrid** mode the daemon reads Claude Code's login from `~/.claude/.credentials.json` without ever writing it, and asks `api.anthropic.com` for your usage at most every 5 minutes while Claude Code is in use and every 20 minutes while it is idle. Whenever Claude Code has fetched usage itself more recently, the daemon uses that cached result instead and saves a request.
 
-Enable [Codex usage](/configuration/#codex) to read quota windows from the ChatGPT backend using the Codex CLI's saved login.
+Enable [Codex usage](./configuration/#codex) to read quota windows from the ChatGPT backend using the Codex CLI's saved login.
 
 In **cache-only** mode it skips both providers' logins and never uses the network. It shows only what Claude Code has cached, so the bars can be stale.
 
-The daemon never refreshes the login. Refresh tokens are single use, so a refresh by any other program would sign Claude Code out. When the token is about to expire, the daemon waits for Claude Code to refresh it the next time you use Claude Code. [Security](/security/) covers everything it reads and sends.
+The daemon never refreshes the login. Refresh tokens are single use, so a refresh by any other program would sign Claude Code out. When the token is about to expire, the daemon waits for Claude Code to refresh it the next time you use Claude Code. [Security](./security/) covers everything it reads and sends.
 
 ## What you need
 
@@ -36,17 +36,17 @@ The daemon never refreshes the login. Refresh tokens are single use, so a refres
 
 ## Quick start
 
-Download the package for your distribution from the [latest release](https://github.com/platforges/plasmoid-aiusage/releases/latest) and install it, then right-click the panel, choose **Add Widgets**, and add **AI Usage**. [Installation](/installation/) has the commands for each distribution and for building from source.
+Download the package for your distribution from the [latest release](https://github.com/platforges/plasmoid-aiusage/releases/latest) and install it, then right-click the panel, choose **Add Widgets**, and add **AI Usage**. [Installation](./installation/) has the commands for each distribution and for building from source.
 
 ## Documentation
 
-- **[Getting started](/getting-started/)**: the first run, how the daemon starts, and what the panel and popup show.
-- **[Installation](/installation/)**: packages, building from source, adding the widget, and removing everything.
-- **[Configuration](/configuration/)**: the settings page, `config.yaml`, environment variables, and flags.
-- **[How it works](/how-it-works/)**: data sources, scheduling and backoff, and the D-Bus contract.
-- **[Security](/security/)**: how the daemon handles provider credentials.
-- **[Troubleshooting](/troubleshooting/)**: what each status means and how to fix it.
-- **[CLI reference](/cli-reference/)**: every command and flag.
+- **[Getting started](./getting-started/)**: the first run, how the daemon starts, and what the panel and popup show.
+- **[Installation](./installation/)**: packages, building from source, adding the widget, and removing everything.
+- **[Configuration](./configuration/)**: the settings page, `config.yaml`, environment variables, and flags.
+- **[How it works](./how-it-works/)**: data sources, scheduling and backoff, and the D-Bus contract.
+- **[Security](./security/)**: how the daemon handles provider credentials.
+- **[Troubleshooting](./troubleshooting/)**: what each status means and how to fix it.
+- **[CLI reference](./cli-reference/)**: every command and flag.
 
 ## License
 

@@ -99,7 +99,7 @@ nfpms:
     ids:
       - plasmoid-aiusage-binary
     vendor: Octávio Richter
-    homepage: https://github.com/platforges/plasmoid-aiusage
+    homepage: https://platforges.github.io/plasmoid-aiusage/
     maintainer: Octávio Richter <4429577+OctavioBR@users.noreply.github.com>
     description: Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel.
     license: AGPL-3.0-or-later
