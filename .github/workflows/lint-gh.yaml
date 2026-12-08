@@ -32,5 +32,12 @@ jobs:
         with:
           persist-credentials: false
 
+      # Follows the install steps in rhysd/actionlint's docs/usage.md.
+      - name: Download actionlint
+        id: get_actionlint
+        run: bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+        shell: bash
+
       - name: Run actionlint
-        uses: nicholas-fedor/actionlint-action@6e754b24ec9c9714fe66f4d7e01b4affe417cd35 # v1.0.19
+        run: ${{ steps.get_actionlint.outputs.executable }} -color
+        shell: bash

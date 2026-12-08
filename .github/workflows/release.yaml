@@ -50,8 +50,6 @@ jobs:
     name: Run Tests
     needs: [validate-tag]
     uses: ./.github/workflows/test.yaml # zizmor: ignore[self-repository] actionlint rejects $/ until rhysd/actionlint#711
-    secrets:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     permissions:
       contents: read # For code checkout
 
@@ -66,11 +64,3 @@ jobs:
     with:
       ENVIRONMENT: CI-Release
       DRY_RUN: ${{ inputs.DRY_RUN || false }}
-
-  update-go-docs:
-    name: Run Go Pkg Update
-    needs: [build]
-    if: ${{ !inputs.DRY_RUN }}
-    permissions:
-      contents: read
-    uses: ./.github/workflows/update-go-docs.yaml # zizmor: ignore[self-repository] actionlint rejects $/ until rhysd/actionlint#711

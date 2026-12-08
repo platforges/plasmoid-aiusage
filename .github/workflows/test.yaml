@@ -1,12 +1,8 @@
 ---
-name: Run Tests and Upload Coverage
+name: Run Tests
 
 on:
   workflow_call:
-    secrets:
-      CODECOV_TOKEN:
-        description: "Token for uploading the coverage report to Codecov"
-        required: false
   workflow_dispatch:
   pull_request:
     paths:
@@ -27,8 +23,8 @@ concurrency:
 
 jobs:
   test:
-    name: Run Tests and Upload Coverage Report
-    # clankerwatch is Linux only, so one platform covers it.
+    name: Run Tests
+    # plasmoid-aiusage is Linux only, so one platform covers it.
     runs-on: ubuntu-latest
     steps:
       - name: Harden the Runner (Step Security)
@@ -67,9 +63,3 @@ jobs:
 
       - name: Run Tests
         run: task test
-
-      - name: Upload Coverage Report to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        with:
-          files: coverage.out
-          token: ${{ secrets.CODECOV_TOKEN }}

@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=io.github.platforges.AIUsage1
+Exec=/usr/bin/plasmoid-aiusage serve
+SystemdService=plasmoid-aiusage.service
