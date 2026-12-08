@@ -43,6 +43,8 @@ The **Appearance** page changes only how the widget looks. Plasma saves these se
 | Show Claude and Codex together | The popup lists both providers' limits, each with its own plan, status, and usage page link, instead of switching between them with buttons. It applies while Codex usage is on. |
 | Compact mode | In a panel, the widget shows only one percentage for Claude and one for Codex, each in its bar color, without labels or bars. They are the same limits the panel rows show, usually the session limit. A widget on the desktop keeps its bars. |
 
+To hide the frame of a desktop widget, enter Plasma's **Edit Mode** and choose **Hide Background** from the widget's edit controls. Choose **Show Background** there to restore it.
+
 ## The settings file
 
 The daemon reads `$XDG_CONFIG_HOME/clankerwatch/config.yaml`, which is `~/.config/clankerwatch/config.yaml` by default. A missing file means defaults. Every key is optional, and an absent key keeps its default.

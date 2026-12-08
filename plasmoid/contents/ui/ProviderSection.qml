@@ -58,7 +58,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         visible: !part.emptyState
-        spacing: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing
+        spacing: Kirigami.Units.largeSpacing
 
         // Keyed by count: delegates survive value changes and are only rebuilt
         // when rows are added or removed, never during a layout pass.

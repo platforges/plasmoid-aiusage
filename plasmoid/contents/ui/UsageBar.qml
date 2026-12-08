@@ -14,20 +14,19 @@ Item {
     property color accent: Kirigami.Theme.highlightColor
 
     implicitWidth: Kirigami.Units.gridUnit * 4
-    implicitHeight: Math.round(Kirigami.Units.smallSpacing * 1.5)
+    implicitHeight: Kirigami.Units.largeSpacing
 
     readonly property real fraction: Math.max(0, Math.min(1, percent / 100))
 
     Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Kirigami.Theme.textColor
-        opacity: 0.15
+        color: Kirigami.ColorUtils.linearInterpolation(Kirigami.Theme.backgroundColor, Kirigami.Theme.textColor, 0.1)
     }
 
     Rectangle {
         height: parent.height
-        width: bar.fraction <= 0 ? 0 : Math.max(height, Math.round(parent.width * bar.fraction))
+        width: parent.width * bar.fraction
         visible: width > 0
         radius: height / 2
         color: bar.level >= 2 ? Kirigami.Theme.negativeTextColor

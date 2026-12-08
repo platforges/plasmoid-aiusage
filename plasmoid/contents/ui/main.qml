@@ -19,6 +19,7 @@ PlasmoidItem {
     }
 
     Plasmoid.icon: "speedometer"
+    Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             text: i18nc("@action", "Refresh Now")

@@ -8,24 +8,17 @@ import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents3
 
-// The popup, and the widget itself when it sits on the desktop: a header,
-// then a section per provider, or the shown provider's alone with buttons to
-// switch between them.
-//
-// The design measures its padding from the popup's outer edge: 16 px at the
-// sides, 8 px at the top, and 10 px at the bottom. Plasma's dialog frame
-// already insets the content by smallSpacing, so the widget adds the rest.
+// The full view in the popup and on the desktop. Plasma draws the outer frame.
 Item {
     id: full
 
     required property UsageModel usage
 
-    readonly property real sidePadding: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing
-    readonly property real topPadding: Kirigami.Units.smallSpacing
-    readonly property real bottomPadding: Kirigami.Units.smallSpacing + 2
+    readonly property real sidePadding: Kirigami.Units.largeSpacing
+    readonly property real verticalPadding: Kirigami.Units.smallSpacing
 
     implicitWidth: content.implicitWidth + sidePadding * 2
-    implicitHeight: content.implicitHeight + topPadding + bottomPadding
+    implicitHeight: content.implicitHeight + verticalPadding * 2
     Layout.preferredWidth: Kirigami.Units.gridUnit * 22 + sidePadding * 2
     Layout.minimumWidth: Kirigami.Units.gridUnit * 16 + sidePadding * 2
     Layout.minimumHeight: implicitHeight
@@ -37,8 +30,8 @@ Item {
         anchors.fill: parent
         anchors.leftMargin: full.sidePadding
         anchors.rightMargin: full.sidePadding
-        anchors.topMargin: full.topPadding
-        anchors.bottomMargin: full.bottomPadding
+        anchors.topMargin: full.verticalPadding
+        anchors.bottomMargin: full.verticalPadding
         spacing: Kirigami.Units.largeSpacing
 
         RowLayout {
