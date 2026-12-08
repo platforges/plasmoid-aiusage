@@ -23,11 +23,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus"
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/engine"
+	"github.com/platforges/plasmoid-aiusage/internal/bus"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/engine"
 )
 
 const (
@@ -236,7 +236,7 @@ func TestNotifyTestSendsOneNotification(t *testing.T) {
 
 	select {
 	case summary := <-server.summaries:
-		assert.Equal(t, "Clanker Watch test notification", summary)
+		assert.Equal(t, "AI Usage test notification", summary)
 	case <-time.After(eventWait):
 		require.FailNow(t, "the notification did not arrive")
 	}

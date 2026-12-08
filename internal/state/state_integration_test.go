@@ -15,9 +15,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // store is the interface the daemon uses for both stores.
@@ -96,7 +96,7 @@ func assertSameState(t *testing.T, want, got state.State) {
 func TestFileSurvivesRestart(t *testing.T) {
 	t.Parallel()
 
-	path := filepath.Join(t.TempDir(), "clankerwatch", "state.json")
+	path := filepath.Join(t.TempDir(), "plasmoid-aiusage", "state.json")
 
 	saved := runDaemonSession(t, state.File{Path: path}, restartTime)
 	require.Len(t, saved.Alerts.Entries, 1)

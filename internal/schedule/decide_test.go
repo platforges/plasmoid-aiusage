@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 )
 
 // testStart is when the daemon in these tests started.

@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
 )
 
 // NewCommand returns the version command.

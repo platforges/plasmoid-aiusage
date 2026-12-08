@@ -10,7 +10,7 @@ package mocks
 import (
 	"context"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
 	mock "github.com/stretchr/testify/mock"
 )
 

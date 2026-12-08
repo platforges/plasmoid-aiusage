@@ -6,8 +6,8 @@ package engine
 import (
 	"context"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
 )
 
 // Notifier sends desktop notifications.

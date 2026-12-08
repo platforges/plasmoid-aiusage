@@ -2,8 +2,8 @@
 #                                                                              #
 #                  GoReleaser OSS Stable Release Configuration                 #
 #                                                                              #
-# Project: clankerwatch                                                       #
-# Repository: https://github.com/nicholas-fedor/clankerwatch/                 #
+# Project: plasmoid-aiusage                                                    #
+# Repository: https://github.com/platforges/plasmoid-aiusage/                  #
 #                                                                              #
 # GoReleaser URL: https://goreleaser.com/                                      #
 # yaml-language-server: $schema=https://goreleaser.com/static/schema.json      #
@@ -20,7 +20,7 @@ version: 2
 # Project Configuration
 # https://goreleaser.com/customization/project/
 ################################################################################
-project_name: "clankerwatch"
+project_name: "plasmoid-aiusage"
 
 ################################################################################
 # Verifiable Builds (Supply Chain Security)
@@ -39,16 +39,16 @@ gomod:
 # Linux only: the daemon serves a KDE Plasma widget over the session bus.
 ################################################################################
 builds:
-  - id: "clankerwatch-binary"
+  - id: "plasmoid-aiusage-binary"
     main: "main.go"
-    binary: "clankerwatch"
+    binary: "plasmoid-aiusage"
     flags:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/nicholas-fedor/clankerwatch/internal/version.Version={{.Version}}
-      - -X github.com/nicholas-fedor/clankerwatch/internal/version.CommitSHA={{.Commit}}
-      - -X github.com/nicholas-fedor/clankerwatch/internal/version.BuildTime={{.Date}}
+      - -X github.com/platforges/plasmoid-aiusage/internal/version.Version={{.Version}}
+      - -X github.com/platforges/plasmoid-aiusage/internal/version.CommitSHA={{.Commit}}
+      - -X github.com/platforges/plasmoid-aiusage/internal/version.BuildTime={{.Date}}
     env:
       - CGO_ENABLED=0
     goos:
@@ -94,13 +94,13 @@ archives:
 # the widget first reads the bus name, so nothing needs enabling.
 ################################################################################
 nfpms:
-  - id: clankerwatch
-    package_name: clankerwatch
+  - id: plasmoid-aiusage
+    package_name: plasmoid-aiusage
     ids:
-      - clankerwatch-binary
-    vendor: Nicholas Fedor
-    homepage: https://github.com/nicholas-fedor/clankerwatch
-    maintainer: Nicholas Fedor <nick@nickfedor.com>
+      - plasmoid-aiusage-binary
+    vendor: Octávio Richter
+    homepage: https://github.com/platforges/plasmoid-aiusage
+    maintainer: Octávio Richter <4429577+OctavioBR@users.noreply.github.com>
     description: Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel.
     license: AGPL-3.0-or-later
     formats:
@@ -113,7 +113,7 @@ nfpms:
     priority: optional
     mtime: "{{ .CommitDate }}"
     archlinux:
-      packager: Nicholas Fedor <nick@nickfedor.com>
+      packager: Octávio Richter <4429577+OctavioBR@users.noreply.github.com>
 
     file_name_template: >-
       {{- .PackageName }}_
@@ -123,29 +123,29 @@ nfpms:
       {{- else }}{{ .Arch }}{{ end }}_
       {{- .Version }}
     contents:
-      - src: build/package/systemd/clankerwatch.service
-        dst: /usr/lib/systemd/user/clankerwatch.service
+      - src: build/package/systemd/plasmoid-aiusage.service
+        dst: /usr/lib/systemd/user/plasmoid-aiusage.service
         file_info:
           mode: 0644
-      - src: build/package/dbus/com.nickfedor.ClankerWatch1.service
-        dst: /usr/share/dbus-1/services/com.nickfedor.ClankerWatch1.service
+      - src: build/package/dbus/io.github.platforges.AIUsage1.service
+        dst: /usr/share/dbus-1/services/io.github.platforges.AIUsage1.service
         file_info:
           mode: 0644
       - src: plasmoid/
-        dst: /usr/share/plasma/plasmoids/com.nickfedor.clankerwatch/
+        dst: /usr/share/plasma/plasmoids/io.github.platforges.aiusage/
         type: tree
         file_info:
           mode: 0644
       - src: build/package/config.example.yaml
-        dst: /usr/share/doc/clankerwatch/config.example.yaml
+        dst: /usr/share/doc/plasmoid-aiusage/config.example.yaml
         file_info:
           mode: 0644
       - src: README.md
-        dst: /usr/share/doc/clankerwatch/README.md
+        dst: /usr/share/doc/plasmoid-aiusage/README.md
         file_info:
           mode: 0644
       - src: LICENSE.md
-        dst: /usr/share/doc/clankerwatch/LICENSE
+        dst: /usr/share/doc/plasmoid-aiusage/LICENSE
         file_info:
           mode: 0644
 
@@ -154,7 +154,7 @@ nfpms:
 ################################################################################
 source:
   enabled: true
-  name_template: "clankerwatch.src"
+  name_template: "plasmoid-aiusage.src"
 
 ################################################################################
 # Checksums Configuration

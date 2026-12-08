@@ -123,7 +123,7 @@ func TestFetchSendsRequest(t *testing.T) {
 	assert.Equal(t, "Bearer secret-token", req.header.Get("Authorization"))
 	assert.Equal(t, "oauth-2025-04-20", req.header.Get("Anthropic-Beta"))
 	assert.Equal(t, "application/json", req.header.Get("Accept"))
-	assert.Equal(t, "clankerwatch/"+testVersion, req.header.Get("User-Agent"))
+	assert.Equal(t, "plasmoid-aiusage/"+testVersion, req.header.Get("User-Agent"))
 }
 
 // TestFetchReturnsFixture passes the body of a 200 through unchanged.
@@ -336,7 +336,7 @@ func TestNewClient(t *testing.T) {
 
 	client := NewClient(testVersion)
 	assert.Equal(t, DefaultBaseURL, client.base)
-	assert.Equal(t, "clankerwatch/"+testVersion, client.userAgent)
+	assert.Equal(t, "plasmoid-aiusage/"+testVersion, client.userAgent)
 	assert.NotNil(t, client.now)
 	require.NotNil(t, client.httpClient.CheckRedirect)
 	assert.Equal(t, requestTimeout, client.httpClient.Timeout)

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package bus_test
@@ -19,8 +20,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus"
-	"github.com/nicholas-fedor/clankerwatch/internal/bus/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/bus"
+	"github.com/platforges/plasmoid-aiusage/internal/bus/mocks"
 )
 
 const (
@@ -100,9 +101,10 @@ func TestServeIntrospection(t *testing.T) {
 	}, setSettings.Args)
 
 	parents := map[dbus.ObjectPath]string{
-		"/":              "com",
-		"/com":           "nickfedor",
-		"/com/nickfedor": "ClankerWatch1",
+		"/":                     "io",
+		"/io":                   "github",
+		"/io/github":            "platforges",
+		"/io/github/platforges": "AIUsage1",
 	}
 	for path, child := range parents {
 		assert.Contains(t, introspect(t, client, path), `<node name="`+child+`">`, "children of %s", path)

@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // TestNewReport checks every field comes from its source.
@@ -38,7 +38,7 @@ func TestNewReport(t *testing.T) {
 		Credentials:  "/claude/.credentials.json",
 		GlobalConfig: "/claude/.claude.json",
 		Sessions:     "/claude/sessions",
-		StateFile:    "/state/clankerwatch/state.json",
+		StateFile:    "/state/plasmoid-aiusage/state.json",
 		Snapshot:     json.RawMessage(`{"status":"no_data"}`),
 		Thresholds:   []float64{50},
 		Interval:     config.DefaultInterval,

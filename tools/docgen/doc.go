@@ -1,7 +1,7 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Command docgen writes the clankerwatch CLI reference as Hugo pages.
+// Command docgen writes the plasmoid-aiusage CLI reference as Hugo pages.
 //
 // It reads the command tree from [cmd.DocRoot], which builds the same tree the
 // binary runs without any process dependencies. No command is executed, so

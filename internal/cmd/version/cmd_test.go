@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
 )
 
 // failWriter fails every write so the error path is reachable.
@@ -43,7 +43,7 @@ func TestRunPrintsTheVersionLine(t *testing.T) {
 	command := NewCommand(&stdout, "v0.1.0 (abc1234, 2026-10-06T12:00:00Z)")
 
 	require.NoError(t, command.RunE(command, nil))
-	assert.Equal(t, "clankerwatch v0.1.0 (abc1234, 2026-10-06T12:00:00Z)\n", stdout.String())
+	assert.Equal(t, "plasmoid-aiusage v0.1.0 (abc1234, 2026-10-06T12:00:00Z)\n", stdout.String())
 }
 
 // TestRunReportsAWriteFailure checks a closed stdout is an error.

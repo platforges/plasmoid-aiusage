@@ -1,10 +1,10 @@
 ---
 title: Security
-description: How clankerwatch handles Claude Code's login, what it reads and sends where, why it has no login of its own, and how the service is confined
+description: How plasmoid-aiusage handles Claude Code's login, what it reads and sends where, why it has no login of its own, and how the service is confined
 weight: 6
 ---
 
-clankerwatch reads the configured providers' logins so it can ask for your usage. That makes it responsible for a credential it did not issue, and the rules below exist to keep that use minimal and safe. A policy check in the build fails if token refresh code ever appears in the program.
+plasmoid-aiusage reads the configured providers' logins so it can ask for your usage. That makes it responsible for a credential it did not issue, and the rules below exist to keep that use minimal and safe. A policy check in the build fails if token refresh code ever appears in the program.
 
 ## Read-only credential handling
 
@@ -16,7 +16,7 @@ clankerwatch reads the configured providers' logins so it can ask for your usage
 
 ## Codex credentials
 
-When Codex is enabled in hybrid mode, the daemon opens Codex's `auth.json` read-only. It uses the ChatGPT access token and selected account ID for a GET to `https://chatgpt.com/backend-api/wham/usage`. The client uses the same HTTPS, redirect, timeout, and User-Agent rules as the Claude Code client. Codex handles renewing its own access token. Clanker Watch saves the quota fields and a one-way cache identity derived from the user and workspace IDs. Other fields in the HTTP response, including account profile details, are discarded.
+When Codex is enabled in hybrid mode, the daemon opens Codex's `auth.json` read-only. It uses the ChatGPT access token and selected account ID for a GET to `https://chatgpt.com/backend-api/wham/usage`. The client uses the same HTTPS, redirect, timeout, and User-Agent rules as the Claude Code client. Codex handles renewing its own access token. AI Usage saves the quota fields and a one-way cache identity derived from the user and workspace IDs. Other fields in the HTTP response, including account profile details, are discarded.
 
 ## It never refreshes the token
 
@@ -37,11 +37,11 @@ The daemon uses the providers' usage endpoints. It sends no telemetry or update 
 
 ## An honest User-Agent
 
-Every request identifies itself as `clankerwatch/<version>`. The daemon never poses as Claude Code, so Anthropic can see exactly which program made the request and how often.
+Every request identifies itself as `plasmoid-aiusage/<version>`. The daemon never poses as Claude Code, so Anthropic can see exactly which program made the request and how often.
 
 ## No login of its own
 
-clankerwatch has no sign-in flow and never will. Anthropic does not allow third-party applications to offer Claude.ai login, so the only credential available is the one Claude Code already holds. Reading it without changing it, at a low and honest request rate, is the least intrusive way to show your usage.
+plasmoid-aiusage has no sign-in flow and never will. Anthropic does not allow third-party applications to offer Claude.ai login, so the only credential available is the one Claude Code already holds. Reading it without changing it, at a low and honest request rate, is the least intrusive way to show your usage.
 
 Anthropic's terms do not cover personal, read-only use of Claude Code's login by another program. Hybrid mode keeps that use minimal. By default it makes one request every 5 minutes while Claude Code is in use and every 20 minutes while it is idle. A refresh you ask for is honored at most every 2 minutes. When Claude Code's own cached result is newer, the daemon uses it instead of asking, and while the endpoint asks the daemon to back off, it makes no request at all.
 
@@ -53,20 +53,20 @@ If you prefer that no program other than Claude Code use its login, set `mode: c
 
 | File | Contents | Mode |
 | --- | --- | --- |
-| `~/.config/clankerwatch/config.yaml` | Settings, no secrets | `0600`, directory `0700` when the daemon creates it |
-| `~/.local/state/clankerwatch/state.json` | Claude Code usage data, backoff, and delivered alerts | `0600`, directory `0700` |
-| `~/.local/state/clankerwatch/codex-state.json` | Codex quotas, cache identity, backoff, and delivered alerts | `0600`, directory `0700` |
+| `~/.config/plasmoid-aiusage/config.yaml` | Settings, no secrets | `0600`, directory `0700` when the daemon creates it |
+| `~/.local/state/plasmoid-aiusage/state.json` | Claude Code usage data, backoff, and delivered alerts | `0600`, directory `0700` |
+| `~/.local/state/plasmoid-aiusage/codex-state.json` | Codex quotas, cache identity, backoff, and delivered alerts | `0600`, directory `0700` |
 
 These files are replaced atomically through a temporary file and a rename.
 
 ## systemd hardening
 
-The user unit confines the daemon. `systemd-analyze --user security clankerwatch` rates it 1.5 (OK).
+The user unit confines the daemon. `systemd-analyze --user security plasmoid-aiusage` rates it 1.5 (OK).
 
 | Setting | Effect |
 | --- | --- |
 | `ProtectSystem=strict`, `ProtectHome=read-only` | The whole file system is read-only, including your home directory |
-| `ReadWritePaths=%E/clankerwatch %S/clankerwatch` | The only writable places: the settings directory and the state directory |
+| `ReadWritePaths=%E/plasmoid-aiusage %S/plasmoid-aiusage` | The only writable places: the settings directory and the state directory |
 | `PrivateTmp=yes`, `PrivateDevices=yes`, `PrivateMounts=yes` | Its own empty `/tmp`, no hardware devices, and no mount changes seen by others |
 | `ProtectKernelTunables=yes`, `ProtectKernelModules=yes`, `ProtectKernelLogs=yes`, `ProtectControlGroups=yes`, `ProtectClock=yes`, `ProtectHostname=yes` | No kernel settings, modules, logs, cgroups, clock, or hostname changes |
 | `CapabilityBoundingSet=`, `AmbientCapabilities=` | No capabilities at all |
@@ -88,7 +88,7 @@ The daemon runs as your user, because it needs to read Claude Code's files in yo
 A `stateDir` outside `~/.local/state` is not writable in this sandbox. Add it with a drop-in:
 
 ```sh
-systemctl --user edit clankerwatch
+systemctl --user edit plasmoid-aiusage
 ```
 
 ```ini
@@ -102,4 +102,4 @@ Release binaries are static, built with `CGO_ENABLED=0` and `-trimpath`. Each re
 
 ## Reporting a vulnerability
 
-Report it privately through [GitHub Security Advisories](https://github.com/nicholas-fedor/clankerwatch/security/advisories/new). Please do not open a public issue for a vulnerability.
+Report it privately through [GitHub Security Advisories](https://github.com/platforges/plasmoid-aiusage/security/advisories/new). Please do not open a public issue for a vulnerability.

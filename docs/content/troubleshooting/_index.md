@@ -9,45 +9,45 @@ weight: 5
 Two commands answer most questions:
 
 ```bash
-clankerwatch status
-journalctl --user -u clankerwatch -n 50
+plasmoid-aiusage status
+journalctl --user -u plasmoid-aiusage -n 50
 ```
 
-`clankerwatch status` prints the settings the daemon resolves, the Claude Code files it reads, the settings file, the state file, and the snapshot it would publish right now. It reads local files only and never calls the usage endpoint, so it is safe to run as often as you like. Add `--json` for machine-readable output:
+`plasmoid-aiusage status` prints the settings the daemon resolves, the Claude Code files it reads, the settings file, the state file, and the snapshot it would publish right now. It reads local files only and never calls the usage endpoint, so it is safe to run as often as you like. Add `--json` for machine-readable output:
 
 ```bash
-clankerwatch status --json | jq .snapshot
+plasmoid-aiusage status --json | jq .snapshot
 ```
 
-The snapshot's `status` and `message` fields match what the widget shows. The sections below go through each status. `clankerwatch status` resolves settings from your shell's environment, so a variable you set only in the service's drop-in does not apply to it.
+The snapshot's `status` and `message` fields match what the widget shows. The sections below go through each status. `plasmoid-aiusage status` resolves settings from your shell's environment, so a variable you set only in the service's drop-in does not apply to it.
 
 For more detail in the journal, turn on debug logging and reload:
 
 ```bash
-systemctl --user edit clankerwatch     # add: Environment=CLANKERWATCH_LOG_LEVEL=debug
-systemctl --user restart clankerwatch
-journalctl --user -u clankerwatch -f
+systemctl --user edit plasmoid-aiusage     # add: Environment=AIUSAGE_LOG_LEVEL=debug
+systemctl --user restart plasmoid-aiusage
+journalctl --user -u plasmoid-aiusage -f
 ```
 
-Or set `logLevel: debug` in `config.yaml` and run `systemctl --user reload clankerwatch`. The token never appears in the log at any level.
+Or set `logLevel: debug` in `config.yaml` and run `systemctl --user reload plasmoid-aiusage`. The token never appears in the log at any level.
 
 ## The service is not running
 
-The widget says "clankerwatch isn't running" and the footer says "Service unavailable".
+The widget says "plasmoid-aiusage isn't running" and the footer says "Service unavailable".
 
 Check the unit:
 
 ```bash
-systemctl --user status clankerwatch
+systemctl --user status plasmoid-aiusage
 ```
 
 | What you see | Cause | Fix |
 | --- | --- | --- |
-| `Unit clankerwatch.service could not be found` | systemd has not loaded the unit | Run `systemctl --user daemon-reload`. For a source install, run `task install` again |
-| `status=2` in the journal with `invalid setting` | A setting is invalid, such as `interval: 1m` or an unknown key | Fix the file or variable the error names, then `systemctl --user restart clankerwatch` |
-| `another clankerwatch instance owns the bus name` | Another daemon, often `clankerwatch demo`, holds the bus name | Stop the other process, then `systemctl --user start clankerwatch` |
+| `Unit plasmoid-aiusage.service could not be found` | systemd has not loaded the unit | Run `systemctl --user daemon-reload`. For a source install, run `task install` again |
+| `status=2` in the journal with `invalid setting` | A setting is invalid, such as `interval: 1m` or an unknown key | Fix the file or variable the error names, then `systemctl --user restart plasmoid-aiusage` |
+| `another plasmoid-aiusage instance owns the bus name` | Another daemon, often `plasmoid-aiusage demo`, holds the bus name | Stop the other process, then `systemctl --user start plasmoid-aiusage` |
 | `connect to the session bus` | No session bus in the daemon's environment | Make sure you are in a graphical Plasma session with a systemd user session |
-| The unit is inactive with no errors | Nothing has activated it yet | Press **Try again** in the popup, or run `systemctl --user start clankerwatch` |
+| The unit is inactive with no errors | Nothing has activated it yet | Press **Try again** in the popup, or run `systemctl --user start plasmoid-aiusage` |
 
 If the unit starts by hand but the widget never activates it, the session bus may not know the activation file yet. For a source install, ask it to re-read its configuration:
 
@@ -66,7 +66,7 @@ The daemon found no `.credentials.json`, or the file has no subscription login, 
 1. Run `claude` in a terminal and sign in with `/login`, using your Claude subscription.
 2. The bars appear within 2 minutes, with no restart needed.
 
-If Claude Code is signed in but the daemon still reports `logged_out`, it is probably looking in the wrong directory. `clankerwatch status` shows the credentials path it uses. If you run Claude Code with `CLAUDE_CONFIG_DIR`, give the daemon the same directory with the `claudeConfigDir` key. See [Configuration](/configuration/#environment-variables-and-flags).
+If Claude Code is signed in but the daemon still reports `logged_out`, it is probably looking in the wrong directory. `plasmoid-aiusage status` shows the credentials path it uses. If you run Claude Code with `CLAUDE_CONFIG_DIR`, give the daemon the same directory with the `claudeConfigDir` key. See [Configuration](/configuration/#environment-variables-and-flags).
 
 After 10 minutes in this state you get one notification, unless `notifyAuth` is off.
 
@@ -111,7 +111,7 @@ The footer says "Offline · data from …" or "Usage endpoint error · data from
 - **offline**: api.anthropic.com cannot be reached, or the request timed out after 15 seconds. The daemon retries after 1 minute, doubling up to 10 minutes. Check your network and any proxy settings.
 - **error**: the endpoint returned an HTTP error, or a payload the daemon does not recognize. The daemon retries after 2 minutes, doubling up to 30 minutes. The journal has the HTTP status and the API's error message.
 
-The usage payload is undocumented and changes over time. If `error` persists with "unrecognized payload" in the journal while Claude Code's `/usage` works, please [open an issue](https://github.com/nicholas-fedor/clankerwatch/issues) with the clankerwatch version.
+The usage payload is undocumented and changes over time. If `error` persists with "unrecognized payload" in the journal while Claude Code's `/usage` works, please [open an issue](https://github.com/platforges/plasmoid-aiusage/issues) with the plasmoid-aiusage version.
 
 ## no_data
 
@@ -127,7 +127,7 @@ The footer always says how old the data is. If it is older than you expect:
 - While Claude Code is idle, the daemon checks every 20 minutes by default.
 - During `token_expired` or a backoff, the daemon does not call the endpoint.
 
-`clankerwatch status` shows the `nextUpdateAtMs` and `source` of the current data.
+`plasmoid-aiusage status` shows the `nextUpdateAtMs` and `source` of the current data.
 
 ## The widget does not change after an update
 
@@ -146,19 +146,19 @@ journalctl --user -u plasma-plasmashell -f
 Also restart the daemon after updating, so it runs the new binary:
 
 ```bash
-systemctl --user restart clankerwatch
+systemctl --user restart plasmoid-aiusage
 ```
 
 ## No notifications
 
-1. Run `clankerwatch notify-test`. If no notification appears, check Plasma's notification settings and Do Not Disturb.
-2. Check that `notify` is not empty and `notifyAuth` is on, in the settings page or with `clankerwatch status`.
+1. Run `plasmoid-aiusage notify-test`. If no notification appears, check Plasma's notification settings and Do Not Disturb.
+2. Check that `notify` is not empty and `notifyAuth` is on, in the settings page or with `plasmoid-aiusage status`.
 3. Each threshold alerts once per reset window. A bar that was already above a threshold when the window started alerts only once, and a restart does not repeat it.
 
 ## The settings page is disabled
 
 | Message | Meaning |
 | --- | --- |
-| clankerwatch isn't running. The settings appear once the service starts. | The page reads the settings from the daemon. Start it as described in [The service is not running](#the-service-is-not-running) |
-| The service is running in demo mode, so settings can't be changed. | Stop `clankerwatch demo` and start the real daemon |
+| plasmoid-aiusage isn't running. The settings appear once the service starts. | The page reads the settings from the daemon. Start it as described in [The service is not running](#the-service-is-not-running) |
+| The service is running in demo mode, so settings can't be changed. | Stop `plasmoid-aiusage demo` and start the real daemon |
 | Set by an environment variable or command-line flag: … | Those keys are [locked](/configuration/#locked-keys). Change the variable or flag instead |

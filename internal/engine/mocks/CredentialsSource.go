@@ -8,7 +8,7 @@
 package mocks
 
 import (
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 	mock "github.com/stretchr/testify/mock"
 )
 

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package daemon
@@ -14,13 +15,13 @@ import (
 
 	"github.com/godbus/dbus/v5"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus"
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/engine"
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/bus"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/engine"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // Logger records diagnostic events for the daemon and the packages it wires.
@@ -66,7 +67,7 @@ type Runner struct {
 
 const (
 	// appName is the application name shown with notifications.
-	appName = "Clanker Watch"
+	appName = "AI Usage"
 
 	// activityWindow is how recently a session file must have changed to
 	// count as activity.
@@ -130,7 +131,7 @@ func (r *Runner) NotifyTest(ctx context.Context) error {
 	defer cancel()
 
 	_, err = notify.NewDBusSender(conn, appName).Send(ctx, notify.Message{
-		Summary:    "Clanker Watch test notification",
+		Summary:    "AI Usage test notification",
 		Body:       "Usage alerts will look like this.",
 		Icon:       "dialog-information",
 		Urgency:    1,

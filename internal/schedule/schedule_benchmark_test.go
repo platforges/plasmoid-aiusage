@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
 )
 
 // BenchmarkDecide measures one decision on the common path.

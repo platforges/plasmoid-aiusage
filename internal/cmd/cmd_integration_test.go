@@ -16,15 +16,15 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd"
-	demoMocks "github.com/nicholas-fedor/clankerwatch/internal/cmd/demo/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/mocks"
-	notifyMocks "github.com/nicholas-fedor/clankerwatch/internal/cmd/notifytest/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	serveMocks "github.com/nicholas-fedor/clankerwatch/internal/cmd/serve/mocks"
-	statusMocks "github.com/nicholas-fedor/clankerwatch/internal/cmd/status/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd"
+	demoMocks "github.com/platforges/plasmoid-aiusage/internal/cmd/demo/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/mocks"
+	notifyMocks "github.com/platforges/plasmoid-aiusage/internal/cmd/notifytest/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	serveMocks "github.com/platforges/plasmoid-aiusage/internal/cmd/serve/mocks"
+	statusMocks "github.com/platforges/plasmoid-aiusage/internal/cmd/status/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
 )
 
 // errBus is returned by the failing service doubles.
@@ -73,7 +73,7 @@ func TestNewRootVersion(t *testing.T) {
 	got := execute(t, newDoubles(t), "version")
 
 	require.NoError(t, got.err)
-	assert.Equal(t, "clankerwatch v9.9.9 (abc1234, now)\n", got.stdout)
+	assert.Equal(t, "plasmoid-aiusage v9.9.9 (abc1234, now)\n", got.stdout)
 	assert.Empty(t, got.stderr)
 }
 

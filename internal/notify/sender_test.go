@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/notify/mocks"
 )
 
 // testApp is the application name the sender tests use.
-const testApp = "clankerwatch"
+const testApp = "plasmoid-aiusage"
 
 // errNoServer is the call failure the sender tests inject.
 var errNoServer = errors.New("org.freedesktop.DBus.Error.ServiceUnknown")

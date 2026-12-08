@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package cmd
@@ -10,16 +11,16 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/demo"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/notifytest"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/serve"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/status"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/version"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/demo"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/notifytest"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/serve"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/status"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/version"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
-// NewRoot returns the clankerwatch command tree wired to deps.
+// NewRoot returns the plasmoid-aiusage command tree wired to deps.
 //
 // SilenceUsage and SilenceErrors are set so the caller owns usage and error
 // text. Every command uses RunE and returns errors instead of exiting.
@@ -35,7 +36,7 @@ func NewRoot(ctx context.Context, deps Dependencies) *cobra.Command {
 	root := &cobra.Command{
 		Use:   options.Name,
 		Short: "Claude Code and Codex usage for the KDE Plasma panel",
-		Long: `clankerwatch publishes Claude Code subscription usage on the D-Bus session
+		Long: `plasmoid-aiusage publishes Claude Code subscription usage on the D-Bus session
 bus for a KDE Plasma widget: the weekly limits, the 5-hour session on accounts
 that have one, their reset times, and extra usage.
 
@@ -45,16 +46,16 @@ active, and adopts Claude Code's own cached result whenever that is newer.
 Enable Codex usage with --codex or in the widget settings. Desktop
 notifications fire when usage crosses the alert thresholds.
 
-Settings come from ~/.config/clankerwatch/config.yaml. An environment
+Settings come from ~/.config/plasmoid-aiusage/config.yaml. An environment
 variable overrides the file, and a flag overrides both.`,
 		Example: `# Run the daemon, as the systemd user unit does.
-clankerwatch serve
+plasmoid-aiusage serve
 
 # Print the settings and the snapshot the daemon would publish, offline.
-clankerwatch status
+plasmoid-aiusage status
 
 # Replay canned states for widget development.
-clankerwatch demo --notify ""`,
+plasmoid-aiusage demo --notify ""`,
 		Args: cobra.NoArgs,
 		RunE: runHelp,
 	}

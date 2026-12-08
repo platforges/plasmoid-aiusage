@@ -1,6 +1,6 @@
 # docgen
 
-CLI documentation generator for clankerwatch.
+CLI documentation generator for plasmoid-aiusage.
 
 ## Overview
 
@@ -92,7 +92,7 @@ docgen overwrites pages but never deletes them. After removing or renaming a com
 docgen can also run through `go generate`:
 
 ```go
-//go:generate go run github.com/nicholas-fedor/clankerwatch/tools/docgen -out ../../docs/content/cli-reference
+//go:generate go run github.com/platforges/plasmoid-aiusage/tools/docgen -out ../../docs/content/cli-reference
 ```
 
 ## Dependencies

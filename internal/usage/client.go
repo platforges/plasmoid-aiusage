@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package usage
@@ -133,7 +134,7 @@ func NewClientWithBase(base string, httpClient *http.Client, version string) *Cl
 	return &Client{
 		base:       strings.TrimSuffix(base, "/"),
 		httpClient: httpClient,
-		userAgent:  "clankerwatch/" + version,
+		userAgent:  "plasmoid-aiusage/" + version,
 		now:        time.Now,
 		codex:      false,
 	}

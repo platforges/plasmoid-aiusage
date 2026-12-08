@@ -4,16 +4,16 @@ description: What happens the first time the widget loads, how the daemon starts
 weight: 1
 ---
 
-This page assumes clankerwatch is [installed](/installation/) and Claude Code is signed in on the same user account. If you have never used Claude Code on this machine, run `claude` in a terminal and sign in with `/login` first.
+This page assumes plasmoid-aiusage is [installed](/installation/) and Claude Code is signed in on the same user account. If you have never used Claude Code on this machine, run `claude` in a terminal and sign in with `/login` first.
 
 ## First run
 
-Add **Clanker Watch** to a panel: right-click the panel, choose **Add Widgets**, and add it. That is the whole setup. There is no service to enable and no login to enter.
+Add **AI Usage** to a panel: right-click the panel, choose **Add Widgets**, and add it. That is the whole setup. There is no service to enable and no login to enter.
 
 What happens next:
 
 1. The widget reads the daemon's properties on the D-Bus session bus.
-2. Nothing owns the bus name `com.nickfedor.ClankerWatch1` yet, so D-Bus asks systemd to start `clankerwatch.service`, which runs `clankerwatch serve`.
+2. Nothing owns the bus name `io.github.platforges.AIUsage1` yet, so D-Bus asks systemd to start `plasmoid-aiusage.service`, which runs `plasmoid-aiusage serve`.
 3. The daemon loads its saved state, reads Claude Code's files, and publishes a first snapshot before it touches the network. If Claude Code has cached usage recently, the bars appear at once.
 4. With no earlier data, the daemon makes its first request to the usage endpoint about 10 seconds after it starts. From then on it follows the [schedule](/how-it-works/#scheduling).
 
@@ -22,15 +22,15 @@ For Codex, sign in with ChatGPT using `codex login` and enable **Show Codex usag
 Check that the daemon is running and what it would show:
 
 ```bash
-systemctl --user status clankerwatch
-clankerwatch status
+systemctl --user status plasmoid-aiusage
+plasmoid-aiusage status
 ```
 
-`clankerwatch status` prints the resolved settings, the files it reads, and the current snapshot. It never calls the usage endpoint, so it is safe to run at any time.
+`plasmoid-aiusage status` prints the resolved settings, the files it reads, and the current snapshot. It never calls the usage endpoint, so it is safe to run at any time.
 
 ## How activation works
 
-The systemd unit has no `[Install]` section and is never enabled. A D-Bus activation file names the bus name and the unit, so the first program that talks to `com.nickfedor.ClankerWatch1` starts the daemon. In practice that is the widget, when plasmashell loads it at login.
+The systemd unit has no `[Install]` section and is never enabled. A D-Bus activation file names the bus name and the unit, so the first program that talks to `io.github.platforges.AIUsage1` starts the daemon. In practice that is the widget, when plasmashell loads it at login.
 
 The unit belongs to `graphical-session.target`, so it stops when you log out. If the daemon exits with an error, systemd restarts it after 10 seconds. If it is not running at all, the widget says so and offers a **Try again** button.
 
@@ -54,7 +54,7 @@ On a vertical panel each percentage sits over its bar. Fonts and colors come fro
 | Left click | Opens the popup |
 | Middle click | Asks the daemon for a refresh |
 | Hover | Shows the limits and reset times, or a summary for each provider when Codex is enabled |
-| Right click | **Refresh Now**, **Open Usage Page** for the selected provider, and **Configure Clanker Watch** |
+| Right click | **Refresh Now**, **Open Usage Page** for the selected provider, and **Configure AI Usage** |
 
 ## The popup
 
@@ -87,21 +87,21 @@ If Claude Code's login stays signed out or rejected for 10 minutes, you get one 
 To check how notifications look and that your notification settings let them through:
 
 ```bash
-clankerwatch notify-test
+plasmoid-aiusage notify-test
 ```
 
 ## Demo mode
 
-`clankerwatch demo` serves canned usage on the bus and cycles through every state the widget shows, about every 12 seconds: normal, warning, critical, extra usage, no session limit, rate limited, paused, and signed out. The real engine runs on scripted data, so alerts fire as they would for real. Nothing reads Claude Code's files or uses the network.
+`plasmoid-aiusage demo` serves canned usage on the bus and cycles through every state the widget shows, about every 12 seconds: normal, warning, critical, extra usage, no session limit, rate limited, paused, and signed out. The real engine runs on scripted data, so alerts fire as they would for real. Nothing reads Claude Code's files or uses the network.
 
 Only one process can own the bus name, so stop the service first:
 
 ```bash
-systemctl --user stop clankerwatch
-clankerwatch demo --notify "" --notify-auth=false
+systemctl --user stop plasmoid-aiusage
+plasmoid-aiusage demo --notify "" --notify-auth=false
 ```
 
-The flags turn off notifications for the demo. Press Ctrl+C to stop it, then start the real daemon again with `systemctl --user start clankerwatch`, or let the widget's next read of the bus start it. The settings page cannot change settings while the demo runs.
+The flags turn off notifications for the demo. Press Ctrl+C to stop it, then start the real daemon again with `systemctl --user start plasmoid-aiusage`, or let the widget's next read of the bus start it. The settings page cannot change settings while the demo runs.
 
 ## Next
 

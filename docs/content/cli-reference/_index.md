@@ -1,13 +1,13 @@
 ---
 title: "CLI Reference"
-description: "Every clankerwatch command and flag, generated from the program itself"
+description: "Every plasmoid-aiusage command and flag, generated from the program itself"
 weight: 7
 type: docs
 ---
 
-Complete command reference for clankerwatch, generated from the program itself.
+Complete command reference for plasmoid-aiusage, generated from the program itself.
 
-clankerwatch publishes Claude Code subscription usage on the D-Bus session
+plasmoid-aiusage publishes Claude Code subscription usage on the D-Bus session
 bus for a KDE Plasma widget: the weekly limits, the 5-hour session on accounts
 that have one, their reset times, and extra usage.
 
@@ -17,7 +17,7 @@ active, and adopts Claude Code's own cached result whenever that is newer.
 Enable Codex usage with --codex or in the widget settings. Desktop
 notifications fire when usage crosses the alert thresholds.
 
-Settings come from ~/.config/clankerwatch/config.yaml. An environment
+Settings come from ~/.config/plasmoid-aiusage/config.yaml. An environment
 variable overrides the file, and a flag overrides both.
 
 ## Commands
@@ -37,19 +37,19 @@ The systemd user unit runs `serve`, so you rarely run it yourself. `status` is t
 ### Run the daemon, as the systemd user unit does.
 
 ```bash
-clankerwatch serve
+plasmoid-aiusage serve
 ```
 
 ### Print the settings and the snapshot the daemon would publish, offline.
 
 ```bash
-clankerwatch status
+plasmoid-aiusage status
 ```
 
 ### Replay canned states for widget development.
 
 ```bash
-clankerwatch demo --notify ""
+plasmoid-aiusage demo --notify ""
 ```
 
 ## Global options
@@ -59,13 +59,13 @@ Every command accepts these settings flags. A flag overrides its environment var
 | Flag | Short | Default | Type | Description |
 | --- | --- | --- | --- | --- |
 | `--claude-config-dir` |  | `""` | string | Claude Code's config directory ($CLAUDE_CONFIG_DIR) |
-| `--codex` |  | `false` | bool | show Codex subscription usage in hybrid mode ($CLANKERWATCH_CODEX_ENABLED) |
+| `--codex` |  | `false` | bool | show Codex subscription usage in hybrid mode ($AIUSAGE_CODEX_ENABLED) |
 | `--codex-home` |  | `""` | string | Codex configuration directory, default ~/.codex ($CODEX_HOME) |
-| `--config` |  | `""` | string | YAML settings file, default $XDG_CONFIG_HOME/clankerwatch/config.yaml ($CLANKERWATCH_CONFIG) |
-| `--idle-interval` |  | `20m0s` | duration | polling interval while Claude Code is idle ($CLANKERWATCH_IDLE_INTERVAL) |
-| `--interval` |  | `5m0s` | duration | Codex polling interval and active Claude Code interval, at least 2m ($CLANKERWATCH_INTERVAL) |
-| `--log-level` |  | `info` | string | debug, info, warn, or error ($CLANKERWATCH_LOG_LEVEL) |
-| `--mode` |  | `hybrid` | string | data source: hybrid, or cache-only to never read credentials or use the network ($CLANKERWATCH_MODE) |
-| `--notify` |  | `80,95` | string | alert thresholds in percent, empty to turn alerts off ($CLANKERWATCH_NOTIFY) |
-| `--notify-auth` |  | `true` | bool | alert when a login needs attention ($CLANKERWATCH_NOTIFY_AUTH) |
-| `--state-dir` |  | `""` | string | directory for the daemon's state, default $XDG_STATE_HOME/clankerwatch ($CLANKERWATCH_STATE_DIR) |
+| `--config` |  | `""` | string | YAML settings file, default $XDG_CONFIG_HOME/plasmoid-aiusage/config.yaml ($AIUSAGE_CONFIG) |
+| `--idle-interval` |  | `20m0s` | duration | polling interval while Claude Code is idle ($AIUSAGE_IDLE_INTERVAL) |
+| `--interval` |  | `5m0s` | duration | Codex polling interval and active Claude Code interval, at least 2m ($AIUSAGE_INTERVAL) |
+| `--log-level` |  | `info` | string | debug, info, warn, or error ($AIUSAGE_LOG_LEVEL) |
+| `--mode` |  | `hybrid` | string | data source: hybrid, or cache-only to never read credentials or use the network ($AIUSAGE_MODE) |
+| `--notify` |  | `80,95` | string | alert thresholds in percent, empty to turn alerts off ($AIUSAGE_NOTIFY) |
+| `--notify-auth` |  | `true` | bool | alert when a login needs attention ($AIUSAGE_NOTIFY_AUTH) |
+| `--state-dir` |  | `""` | string | directory for the daemon's state, default $XDG_STATE_HOME/plasmoid-aiusage ($AIUSAGE_STATE_DIR) |

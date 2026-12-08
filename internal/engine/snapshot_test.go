@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // TestPlanName turns subscriptions and tiers into plan names.

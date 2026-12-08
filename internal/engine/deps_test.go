@@ -9,8 +9,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
 )
 
 // TestOptionsFromCarriesTheConfig checks each setting reaches the engine.

@@ -10,8 +10,8 @@ package mocks
 import (
 	"context"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
 	mock "github.com/stretchr/testify/mock"
 )
 

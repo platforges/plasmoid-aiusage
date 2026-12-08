@@ -8,7 +8,7 @@
 package mocks
 
 import (
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
 	mock "github.com/stretchr/testify/mock"
 )
 

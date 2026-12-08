@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/bus/mocks"
 )
 
 // publishers lists each publishing method with the property it sets.

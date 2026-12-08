@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package config
@@ -6,34 +7,34 @@ package config
 // Environment variables that override the settings file and the defaults.
 const (
 	// EnvCodexEnabled enables Codex usage.
-	EnvCodexEnabled = "CLANKERWATCH_CODEX_ENABLED"
+	EnvCodexEnabled = "AIUSAGE_CODEX_ENABLED"
 
 	// EnvCodexHome is Codex's own configuration directory override.
 	EnvCodexHome = "CODEX_HOME"
 
 	// EnvConfig names the settings file.
-	EnvConfig = "CLANKERWATCH_CONFIG"
+	EnvConfig = "AIUSAGE_CONFIG"
 
 	// EnvMode selects the data source.
-	EnvMode = "CLANKERWATCH_MODE"
+	EnvMode = "AIUSAGE_MODE"
 
 	// EnvInterval sets the polling interval while Claude Code is active.
-	EnvInterval = "CLANKERWATCH_INTERVAL"
+	EnvInterval = "AIUSAGE_INTERVAL"
 
 	// EnvIdleInterval sets the polling interval while Claude Code is idle.
-	EnvIdleInterval = "CLANKERWATCH_IDLE_INTERVAL"
+	EnvIdleInterval = "AIUSAGE_IDLE_INTERVAL"
 
 	// EnvNotify sets the alert thresholds. An empty value disables them.
-	EnvNotify = "CLANKERWATCH_NOTIFY"
+	EnvNotify = "AIUSAGE_NOTIFY"
 
 	// EnvNotifyAuth toggles the alert for a login that needs attention.
-	EnvNotifyAuth = "CLANKERWATCH_NOTIFY_AUTH"
+	EnvNotifyAuth = "AIUSAGE_NOTIFY_AUTH"
 
 	// EnvLogLevel sets the minimum log level.
-	EnvLogLevel = "CLANKERWATCH_LOG_LEVEL"
+	EnvLogLevel = "AIUSAGE_LOG_LEVEL"
 
 	// EnvStateDir overrides the state directory.
-	EnvStateDir = "CLANKERWATCH_STATE_DIR"
+	EnvStateDir = "AIUSAGE_STATE_DIR"
 
 	// EnvClaudeConfigDir is Claude Code's own config directory override.
 	EnvClaudeConfigDir = "CLAUDE_CONFIG_DIR"

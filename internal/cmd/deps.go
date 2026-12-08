@@ -7,11 +7,11 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/demo"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/notifytest"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/serve"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/status"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/demo"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/notifytest"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/serve"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/status"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // LevelSetter receives the resolved log level.

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package config
@@ -417,7 +418,7 @@ func TestUpdateFileEmptyPatch(t *testing.T) {
 func TestSaveFileCreatesDirectory(t *testing.T) {
 	t.Parallel()
 
-	dir := filepath.Join(t.TempDir(), "config", "clankerwatch")
+	dir := filepath.Join(t.TempDir(), "config", "plasmoid-aiusage")
 	path := filepath.Join(dir, "config.yaml")
 
 	require.NoError(t, SaveFile(path, []byte("interval: 3m\n")))

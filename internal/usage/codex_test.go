@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package usage
@@ -55,7 +56,7 @@ func TestFetchCodex(t *testing.T) {
 		assert.Equal(t, http.MethodGet, r.Method)
 		assert.Equal(t, "Bearer token", r.Header.Get("Authorization"))
 		assert.Equal(t, "account", r.Header.Get("Chatgpt-Account-Id"))
-		assert.Equal(t, "clankerwatch/test", r.UserAgent())
+		assert.Equal(t, "plasmoid-aiusage/test", r.UserAgent())
 		assert.Empty(t, r.Header.Get("Anthropic-Beta"))
 
 		switch r.URL.Path {

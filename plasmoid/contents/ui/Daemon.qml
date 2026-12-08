@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pragma ComponentBehavior: Bound
@@ -6,7 +7,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import org.kde.plasma.workspace.dbus as DBus
 
-// The clankerwatch daemon on the session bus: whether it runs, the latest
+// The plasmoid-aiusage daemon on the session bus: whether it runs, the latest
 // value of one of its properties, and calls to its methods.
 //
 // On Plasma 6.4 and later the property follows PropertiesChanged, so nothing
@@ -20,8 +21,8 @@ import org.kde.plasma.workspace.dbus as DBus
 QtObject {
     id: daemon
 
-    readonly property string busName: "com.nickfedor.ClankerWatch1"
-    readonly property string objectPath: "/com/nickfedor/ClankerWatch1"
+    readonly property string busName: "io.github.platforges.AIUsage1"
+    readonly property string objectPath: "/io/github/platforges/AIUsage1"
 
     // The property to follow: "Snapshot" or "Settings".
     required property string propertyName
@@ -106,7 +107,7 @@ QtObject {
         send("org.freedesktop.DBus.Properties", "Get", "(ss)", [busName, propertyName], reply => {
             reading = false;
             if (reply.isError) {
-                console.warn("clankerwatch: reading", propertyName, "failed:", reply.error.message);
+                console.warn("plasmoid-aiusage: reading", propertyName, "failed:", reply.error.message);
             } else {
                 // Get delivers a wrapped string.
                 json = reply.value === undefined || reply.value === null ? "" : String(reply.value);
@@ -134,7 +135,7 @@ QtObject {
             follower.refreshed.connect(readFollower);
             return;
         }
-        console.info("clankerwatch: reading", propertyName, "every", pollInterval / 1000,
+        console.info("plasmoid-aiusage: reading", propertyName, "every", pollInterval / 1000,
                      "s because DBus.Properties is unavailable:", component.errorString().trim());
         polling = true;
         read();

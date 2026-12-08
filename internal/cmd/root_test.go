@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/mocks"
-	serveMocks "github.com/nicholas-fedor/clankerwatch/internal/cmd/serve/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/mocks"
+	serveMocks "github.com/platforges/plasmoid-aiusage/internal/cmd/serve/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // testDirs are XDG directories that exist only as strings.

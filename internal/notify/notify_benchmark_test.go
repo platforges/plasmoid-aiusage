@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // BenchmarkLedgerEvaluate measures one poll over a full set of bars whose

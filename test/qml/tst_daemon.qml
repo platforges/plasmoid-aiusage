@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import QtQuick
@@ -72,9 +73,9 @@ Item {
             verify(!daemon.polling);
             const follower = daemon.follower;
             verify(follower !== null);
-            compare(follower.service, "com.nickfedor.ClankerWatch1");
-            compare(follower.path, "/com/nickfedor/ClankerWatch1");
-            compare(follower.iface, "com.nickfedor.ClankerWatch1");
+            compare(follower.service, "io.github.platforges.AIUsage1");
+            compare(follower.path, "/io/github/platforges/AIUsage1");
+            compare(follower.iface, "io.github.platforges.AIUsage1");
 
             follower.properties = { Snapshot: "{\"v\":1}" };
             compare(daemon.json, "{\"v\":1}");

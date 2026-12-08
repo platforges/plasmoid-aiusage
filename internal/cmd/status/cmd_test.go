@@ -14,10 +14,10 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/status/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/status/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
 )
 
 // errResolve is returned by the failing resolver.
@@ -68,7 +68,7 @@ func TestRunWritesText(t *testing.T) {
 		"global config  /home/.claude.json\n" +
 		"sessions       /claude/sessions\n" +
 		"state file     /state/state.json\n" +
-		"settings file  /config/clankerwatch/config.yaml\n" +
+		"settings file  /config/plasmoid-aiusage/config.yaml\n" +
 		"\nsnapshot:\n{\n  \"v\": 1,\n  \"status\": \"ok\"\n}\n"
 	assert.Equal(t, want, stdout.String())
 }
@@ -173,7 +173,7 @@ func testReport(snapshot string) daemon.Report {
 		GlobalConfig: "/home/.claude.json",
 		Sessions:     "/claude/sessions",
 		StateFile:    "/state/state.json",
-		SettingsFile: "/config/clankerwatch/config.yaml",
+		SettingsFile: "/config/plasmoid-aiusage/config.yaml",
 		Snapshot:     json.RawMessage(snapshot),
 		Thresholds:   []float64{80, 95},
 		Interval:     5 * time.Minute,

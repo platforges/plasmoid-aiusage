@@ -7,7 +7,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 )
 
 // CredentialsSource reads Claude Code's login.

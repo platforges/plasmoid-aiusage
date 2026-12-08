@@ -17,7 +17,7 @@ func TestAppStateDir(t *testing.T) {
 
 	root := t.TempDir()
 
-	assert.Equal(t, filepath.Join(root, "clankerwatch"), Dirs{StateHome: root}.AppStateDir())
+	assert.Equal(t, filepath.Join(root, "plasmoid-aiusage"), Dirs{StateHome: root}.AppStateDir())
 	assert.Empty(t, Dirs{Home: root}.AppStateDir(), "an unknown StateHome gives no directory")
 }
 
@@ -27,7 +27,7 @@ func TestAppSettingsFile(t *testing.T) {
 
 	root := t.TempDir()
 
-	assert.Equal(t, filepath.Join(root, "clankerwatch", "config.yaml"), Dirs{ConfigHome: root}.AppSettingsFile())
+	assert.Equal(t, filepath.Join(root, "plasmoid-aiusage", "config.yaml"), Dirs{ConfigHome: root}.AppSettingsFile())
 	assert.Empty(t, Dirs{Home: root}.AppSettingsFile(), "an unknown ConfigHome gives no file")
 }
 
@@ -55,9 +55,9 @@ func TestSystemDirsFollowsXDG(t *testing.T) {
 	got := SystemDirs()
 	assert.Equal(t, home, got.Home)
 	assert.Equal(t, state, got.StateHome)
-	assert.Equal(t, filepath.Join(state, "clankerwatch"), got.AppStateDir())
+	assert.Equal(t, filepath.Join(state, "plasmoid-aiusage"), got.AppStateDir())
 	assert.Equal(t, configHome, got.ConfigHome)
-	assert.Equal(t, filepath.Join(configHome, "clankerwatch", "config.yaml"), got.AppSettingsFile())
+	assert.Equal(t, filepath.Join(configHome, "plasmoid-aiusage", "config.yaml"), got.AppSettingsFile())
 }
 
 // TestSystemDirsDefaultStateHome falls back to ~/.local/state.

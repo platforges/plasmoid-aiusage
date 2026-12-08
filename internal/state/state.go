@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
 )
 
 // State is what survives a daemon restart. It never contains the token.

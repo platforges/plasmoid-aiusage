@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package daemon
@@ -18,7 +19,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // countingReload resolves settings from a file and counts its calls.
@@ -31,7 +32,7 @@ type countingReload struct {
 }
 
 // commentedSettings is a settings file with comments the store must keep.
-const commentedSettings = `# Clanker Watch settings.
+const commentedSettings = `# AI Usage settings.
 
 # How often to poll while Claude Code is active.
 interval: 5m
@@ -262,7 +263,7 @@ func TestApplyKeepsComments(t *testing.T) {
 	assert.Equal(t, []float64{80, 95}, got.Thresholds)
 
 	content := readFile(t, path)
-	assert.Contains(t, content, "# Clanker Watch settings.")
+	assert.Contains(t, content, "# AI Usage settings.")
 	assert.Contains(t, content, "# How often to poll while Claude Code is active.")
 	assert.Contains(t, content, "# Alert thresholds in percent.")
 	assert.Contains(t, content, "interval: 7m")
@@ -633,7 +634,7 @@ func TestView(t *testing.T) {
 			name: "locked keys", cfg: locked, reload: reload,
 			want: `{"v":1,"file":"` + defaults.SettingsFile + `","mode":"hybrid","intervalSeconds":300,
 				"idleIntervalSeconds":1200,"minIntervalSeconds":120,"notify":[80,95],"notifyAuth":true,"codexEnabled":false,
-				"locked":{"interval":"CLANKERWATCH_INTERVAL","mode":"--mode"},"editable":true}`,
+				"locked":{"interval":"AIUSAGE_INTERVAL","mode":"--mode"},"editable":true}`,
 		},
 		{
 			name: "no reload", cfg: defaults, reload: nil,

@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // unescape reverses Escape.

@@ -2,8 +2,8 @@
 # https://git-cliff.org/docs/configuration
 
 [remote.github]
-owner = "nicholas-fedor"
-repo = "clankerwatch"
+owner = "platforges"
+repo = "plasmoid-aiusage"
 
 [changelog]
 # ──────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package codex
@@ -15,7 +16,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 )
 
 // Login is the subset of Codex credentials used to read subscription limits.

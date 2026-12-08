@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package status
@@ -14,9 +15,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
 )
 
 // Reporter builds the status report.
@@ -56,16 +57,16 @@ func NewCommand(ctx context.Context, reporter Reporter, resolve options.Resolve,
 	command := &cobra.Command{
 		Use:   "status",
 		Short: "Print the settings and the current snapshot",
-		Long: `Print the resolved settings, the files clankerwatch reads, and the snapshot
+		Long: `Print the resolved settings, the files plasmoid-aiusage reads, and the snapshot
 the daemon would publish right now.
 
 It reads local files and saved state only. It never calls the
 usage endpoint, so it is safe to run at any time.`,
 		Example: `# Show the settings and snapshot.
-clankerwatch status
+plasmoid-aiusage status
 
 # Print the report as JSON.
-clankerwatch status --json | jq .snapshot.bars`,
+plasmoid-aiusage status --json | jq .snapshot.bars`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			cfg, err := resolve()

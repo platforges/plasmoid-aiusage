@@ -21,9 +21,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/bus"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
 )
 
 const (
@@ -142,7 +142,7 @@ func TestServe(t *testing.T) {
 	home := os.Getenv("HOME")
 	client := connect(t, address)
 
-	reload := fileReload(t, home, filepath.Join(home, "config", "clankerwatch", "config.yaml"))
+	reload := fileReload(t, home, filepath.Join(home, "config", "plasmoid-aiusage", "config.yaml"))
 	cfg, err := reload()
 	require.NoError(t, err)
 
@@ -176,7 +176,7 @@ func TestServe(t *testing.T) {
 		require.FailNow(t, "Serve did not stop after cancellation")
 	}
 
-	assert.FileExists(t, filepath.Join(home, "state", "clankerwatch", "state.json"), "state is saved on shutdown")
+	assert.FileExists(t, filepath.Join(home, "state", "plasmoid-aiusage", "state.json"), "state is saved on shutdown")
 }
 
 // TestDemo checks the demo publishes changing snapshots and refuses
@@ -234,7 +234,7 @@ func TestServeAppliesSettings(t *testing.T) {
 	client := connect(t, address)
 	signals := subscribe(t, client)
 
-	path := filepath.Join(home, "config", "clankerwatch", "config.yaml")
+	path := filepath.Join(home, "config", "plasmoid-aiusage", "config.yaml")
 	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o700))
 	require.NoError(t, os.WriteFile(path, []byte("mode: cache-only\nnotify: []\nnotifyAuth: false\n"), 0o600))
 

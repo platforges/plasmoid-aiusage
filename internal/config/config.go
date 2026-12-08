@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package config
@@ -38,7 +39,7 @@ type Config struct {
 	SettingsFile string
 
 	// Overrides maps each settings file key that an environment variable or
-	// flag sets to that source, such as CLANKERWATCH_INTERVAL or --interval.
+	// flag sets to that source, such as AIUSAGE_INTERVAL or --interval.
 	// The settings file cannot change those keys.
 	Overrides map[string]string
 
@@ -93,7 +94,7 @@ const (
 	stateFileName = "state.json"
 
 	// appDirName is the application's directory name under XDG directories.
-	appDirName = "clankerwatch"
+	appDirName = "plasmoid-aiusage"
 
 	// settingsFileName is the settings file's name inside the config directory.
 	settingsFileName = "config.yaml"

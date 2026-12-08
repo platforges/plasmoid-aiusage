@@ -39,7 +39,7 @@ func SystemDirs() Dirs {
 // AppSettingsFile returns the default settings file.
 //
 // Returns:
-//   - string: clankerwatch/config.yaml inside ConfigHome, or empty when
+//   - string: plasmoid-aiusage/config.yaml inside ConfigHome, or empty when
 //     ConfigHome is unknown.
 func (d Dirs) AppSettingsFile() string {
 	if d.ConfigHome == "" {
@@ -52,7 +52,7 @@ func (d Dirs) AppSettingsFile() string {
 // AppStateDir returns the daemon's state directory.
 //
 // Returns:
-//   - string: clankerwatch inside StateHome, or empty when StateHome is unknown.
+//   - string: plasmoid-aiusage inside StateHome, or empty when StateHome is unknown.
 func (d Dirs) AppStateDir() string {
 	if d.StateHome == "" {
 		return ""

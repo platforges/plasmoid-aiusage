@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package options
@@ -15,7 +16,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // testDirs are XDG directories that exist only as strings.
@@ -242,7 +243,7 @@ func TestResolveSettingsPrecedence(t *testing.T) {
 			name: "state dir", flag: flagStateDir, env: config.EnvStateDir,
 			flagVal: "/flag/state", envVal: "/env/state",
 			fromFlg: "/flag/state", fromEnv: "/env/state",
-			fromDef: filepath.Join(testDirs.StateHome, "clankerwatch"),
+			fromDef: filepath.Join(testDirs.StateHome, "plasmoid-aiusage"),
 			get:     func(cfg config.Config) any { return cfg.StateDir },
 		},
 	}
@@ -271,7 +272,7 @@ func TestResolveSettingsPrecedence(t *testing.T) {
 // TestResolveSettingsEmptyStateDirKeepsDefault checks an empty variable is
 // ignored.
 //
-// systemd's EnvironmentFile turns "CLANKERWATCH_STATE_DIR=" into an empty
+// systemd's EnvironmentFile turns "AIUSAGE_STATE_DIR=" into an empty
 // value, which must not move the state to the working directory.
 func TestResolveSettingsEmptyStateDirKeepsDefault(t *testing.T) {
 	t.Parallel()

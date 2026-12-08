@@ -6,15 +6,18 @@
             {
                 "Email": "nick@nickfedor.com",
                 "Name": "Nicholas Fedor"
+            },
+            {
+                "Name": "Octávio Richter"
             }
         ],
         "Category": "System Information",
         "Description": "Claude Code and Codex subscription usage limits",
         "Icon": "speedometer",
-        "Id": "com.nickfedor.clankerwatch",
-        "Name": "Clanker Watch",
+        "Id": "io.github.platforges.aiusage",
+        "Name": "AI Usage",
         "Version": "0.1.0",
         "License": "AGPL-3.0-or-later",
-        "Website": "https://github.com/nicholas-fedor/clankerwatch"
+        "Website": "https://github.com/platforges/plasmoid-aiusage"
     }
 }

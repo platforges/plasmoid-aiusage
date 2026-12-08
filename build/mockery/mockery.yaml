@@ -1,8 +1,8 @@
 ######################################################################################################
 #                                                                                                    #
-#                                clankerwatch Mockery Configuration                                 #
+#                               plasmoid-aiusage Mockery Configuration                               #
 #                                                                                                    #
-# clankerwatch: https://github.com/nicholas-fedor/clankerwatch                                     #
+# plasmoid-aiusage: https://github.com/platforges/plasmoid-aiusage                                   #
 # Mockery: https://vektra.github.io/mockery/latest/                                                  #
 # Configuration: https://vektra.github.io/mockery/latest/configuration                               #
 #                                                                                                    #
@@ -79,7 +79,7 @@
 # Default: null
 packages:
   # Top-level internal directory, recursively includes all subpackages
-  github.com/nicholas-fedor/clankerwatch/internal: {}
+  github.com/platforges/plasmoid-aiusage/internal: {}
 
 # Generate mocks for all exported interfaces within specified packages or directories.
 # When true with packages section, processes all interfaces in listed packages.

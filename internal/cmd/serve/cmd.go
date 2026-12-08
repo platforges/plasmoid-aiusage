@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // Server runs the daemon.
@@ -48,9 +48,9 @@ instance can own the bus name at a time.
 
 Changes from the widget's settings page apply at once. After editing the
 settings file by hand, send SIGHUP to apply it, for example with
-systemctl --user reload clankerwatch.`,
+systemctl --user reload plasmoid-aiusage.`,
 		Example: `# Run in the foreground with debug logging.
-clankerwatch serve --log-level debug`,
+plasmoid-aiusage serve --log-level debug`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			cfg, err := resolve()

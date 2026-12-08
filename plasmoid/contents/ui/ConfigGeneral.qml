@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pragma ComponentBehavior: Bound
@@ -144,7 +145,7 @@ KCM.SimpleKCM {
                 loadControls();
             }
         } catch (e) {
-            console.warn("clankerwatch: unreadable settings", e);
+            console.warn("plasmoid-aiusage: unreadable settings", e);
         }
     }
 
@@ -184,7 +185,7 @@ KCM.SimpleKCM {
             position: Kirigami.InlineMessage.Position.Header
             type: Kirigami.MessageType.Warning
             visible: !page.running || page.settings === null
-            text: i18n("clankerwatch isn't running. The settings appear once the service starts.")
+            text: i18n("plasmoid-aiusage isn't running. The settings appear once the service starts.")
         }
         Kirigami.InlineMessage {
             Layout.fillWidth: true
@@ -255,7 +256,7 @@ KCM.SimpleKCM {
             color: Kirigami.Theme.disabledTextColor
             text: modeBox.currentValue === "cache-only"
                 ? i18n("Codex usage requires hybrid mode.")
-                : i18n("Sign in with ChatGPT using codex login. Clanker Watch reads Codex's saved login.")
+                : i18n("Sign in with ChatGPT using codex login. AI Usage reads Codex's saved login.")
         }
 
         Item {

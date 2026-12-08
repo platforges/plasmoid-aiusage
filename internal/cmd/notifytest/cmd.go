@@ -37,7 +37,7 @@ func NewCommand(ctx context.Context, sender Sender) *cobra.Command {
 		Long: `Send one sample notification through org.freedesktop.Notifications, so you
 can check how usage alerts look and that your notification settings let them
 through.`,
-		Example: `clankerwatch notify-test`,
+		Example: `plasmoid-aiusage notify-test`,
 		Args:    cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			err := sender.NotifyTest(ctx)

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package options
@@ -12,7 +13,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // Options holds the settings flag values for one command execution.
@@ -69,7 +70,7 @@ type setting struct {
 
 const (
 	// Name is the program name.
-	Name = "clankerwatch"
+	Name = "plasmoid-aiusage"
 )
 
 // Flag names.
@@ -136,7 +137,7 @@ func New() *Options {
 func BindPersistent(command *cobra.Command, opts *Options) {
 	flags := command.PersistentFlags()
 	flags.StringVar(&opts.Config, flagConfig, opts.Config,
-		"YAML settings file, default $XDG_CONFIG_HOME/clankerwatch/config.yaml ($"+config.EnvConfig+")")
+		"YAML settings file, default $XDG_CONFIG_HOME/plasmoid-aiusage/config.yaml ($"+config.EnvConfig+")")
 	flags.StringVar(&opts.Mode, flagMode, opts.Mode,
 		"data source: hybrid, or cache-only to never read credentials or use the network ($"+config.EnvMode+")")
 	flags.DurationVar(&opts.Interval, flagInterval, opts.Interval,
@@ -156,7 +157,7 @@ func BindPersistent(command *cobra.Command, opts *Options) {
 	flags.StringVar(&opts.CodexHome, flagCodexHome, opts.CodexHome,
 		"Codex configuration directory, default ~/.codex ($"+config.EnvCodexHome+")")
 	flags.StringVar(&opts.StateDir, flagStateDir, opts.StateDir,
-		"directory for the daemon's state, default $XDG_STATE_HOME/clankerwatch ($"+config.EnvStateDir+")")
+		"directory for the daemon's state, default $XDG_STATE_HOME/plasmoid-aiusage ($"+config.EnvStateDir+")")
 }
 
 // ResolveSettings applies the settings file, then environment variables, then

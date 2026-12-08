@@ -23,9 +23,9 @@ import (
 // a comment, no title contains a newline, and parsing is deterministic.
 func FuzzParseExamples(f *testing.F) {
 	for _, seed := range []string{
-		"# Run the daemon.\nclankerwatch serve",
-		"# Replay.\nsystemctl --user stop clankerwatch\nclankerwatch demo --notify \"\"",
-		"clankerwatch notify-test",
+		"# Run the daemon.\nplasmoid-aiusage serve",
+		"# Replay.\nsystemctl --user stop plasmoid-aiusage\nplasmoid-aiusage demo --notify \"\"",
+		"plasmoid-aiusage notify-test",
 		"  # Indented.\n  tool a \\\n    --flag",
 		"# Only a comment.\n\n\n#\n",
 		" \t\n\n ",

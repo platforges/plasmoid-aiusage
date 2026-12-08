@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd"
 )
 
 // fakeExtractor returns a fixed document for any command.
@@ -161,7 +161,7 @@ func TestDocGenerator_Generate(t *testing.T) {
 
 	assert.Contains(t, string(page), "title: \"Status\"")
 	assert.Contains(t, string(page), "type: docs")
-	assert.Contains(t, string(page), "clankerwatch status")
+	assert.Contains(t, string(page), "plasmoid-aiusage status")
 	assert.Contains(t, string(page), "| `--json` |")
 	assert.Contains(t, string(page), "| `--interval` |  | `5m0s` | duration |")
 }

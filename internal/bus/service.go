@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package bus
@@ -70,13 +71,13 @@ type Service struct {
 // the same names, which the policy-check task verifies.
 const (
 	// BusName is the well-known name on the session bus.
-	BusName = "com.nickfedor.ClankerWatch1"
+	BusName = "io.github.platforges.AIUsage1"
 
 	// Interface is the object's interface.
 	Interface = BusName
 
 	// ObjectPath is the object's path.
-	ObjectPath = dbus.ObjectPath("/com/nickfedor/ClankerWatch1")
+	ObjectPath = dbus.ObjectPath("/io/github/platforges/AIUsage1")
 
 	// introspectable is the standard introspection interface.
 	introspectable = "org.freedesktop.DBus.Introspectable"
@@ -104,13 +105,14 @@ const (
 )
 
 // ErrAlreadyRunning indicates that another process owns the bus name.
-var ErrAlreadyRunning = errors.New("another clankerwatch instance owns the bus name")
+var ErrAlreadyRunning = errors.New("another plasmoid-aiusage instance owns the bus name")
 
 // parents lists the nodes above ObjectPath, so `busctl tree` can walk to it.
 var parents = []struct{ path, child string }{
-	{"/", "com"},
-	{"/com", "nickfedor"},
-	{"/com/nickfedor", "ClankerWatch1"},
+	{"/", "io"},
+	{"/io", "github"},
+	{"/io/github", "platforges"},
+	{"/io/github/platforges", "AIUsage1"},
 }
 
 // Serve exports the object and then claims the bus name.

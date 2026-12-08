@@ -6,7 +6,7 @@ package notify
 import (
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // Entry records that a threshold alert was delivered for one window of a bar.

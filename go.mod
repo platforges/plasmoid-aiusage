@@ -1,4 +1,4 @@
-module github.com/nicholas-fedor/clankerwatch
+module github.com/platforges/plasmoid-aiusage
 
 go 1.27.4
 

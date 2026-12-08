@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/version"
+	"github.com/platforges/plasmoid-aiusage/internal/version"
 )
 
 // TestStampedReleaseBuild reports what -ldflags injected, as a release

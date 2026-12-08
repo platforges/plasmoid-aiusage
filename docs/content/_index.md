@@ -1,19 +1,19 @@
 ---
-title: clankerwatch
+title: plasmoid-aiusage
 description: Claude Code and OpenAI Codex subscription usage in the KDE Plasma panel
 type: docs
 cascade:
   type: docs
 ---
 
-**clankerwatch** puts Claude Code and OpenAI Codex subscription limits in the KDE Plasma panel. The popup shows each provider's usage and reset times. The panel shows one bar per provider when both have data.
+**plasmoid-aiusage** puts Claude Code and OpenAI Codex subscription limits in the KDE Plasma panel. The popup shows each provider's usage and reset times. The panel shows one bar per provider when both have data.
 
-{{< video name="demo" poster="/images/popup.png" alt="The Clanker Watch popup cycling through normal, warning, critical, extra usage, rate limited, paused, and signed out states" >}}
+{{< video name="demo" poster="/images/popup.png" alt="The AI Usage popup cycling through normal, warning, critical, extra usage, rate limited, paused, and signed out states" >}}
 
 It has two parts:
 
-- **`clankerwatch`**, a small static Go daemon on the D-Bus session bus. D-Bus starts it on demand through a systemd user unit, so there is nothing to enable.
-- **The Clanker Watch widget**, a Plasma 6 widget written in QML. It binds to the daemon's D-Bus properties, so updates are pushed to it. It never starts processes and never polls.
+- **`plasmoid-aiusage`**, a small static Go daemon on the D-Bus session bus. D-Bus starts it on demand through a systemd user unit, so there is nothing to enable.
+- **The AI Usage widget**, a Plasma 6 widget written in QML. It binds to the daemon's D-Bus properties, so updates are pushed to it. It never starts processes and never polls.
 
 ## How it gets the data
 
@@ -36,7 +36,7 @@ The daemon never refreshes the login. Refresh tokens are single use, so a refres
 
 ## Quick start
 
-Download the package for your distribution from the [latest release](https://github.com/nicholas-fedor/clankerwatch/releases/latest) and install it, then right-click the panel, choose **Add Widgets**, and add **Clanker Watch**. [Installation](/installation/) has the commands for each distribution and for building from source.
+Download the package for your distribution from the [latest release](https://github.com/platforges/plasmoid-aiusage/releases/latest) and install it, then right-click the panel, choose **Add Widgets**, and add **AI Usage**. [Installation](/installation/) has the commands for each distribution and for building from source.
 
 ## Documentation
 
@@ -50,4 +50,4 @@ Download the package for your distribution from the [latest release](https://git
 
 ## License
 
-[AGPL-3.0-or-later](https://github.com/nicholas-fedor/clankerwatch/blob/main/LICENSE.md). clankerwatch is an independent project and is not affiliated with Anthropic.
+[AGPL-3.0-or-later](https://github.com/platforges/plasmoid-aiusage/blob/main/LICENSE.md). plasmoid-aiusage is an independent project and is not affiliated with Anthropic.

@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package schedule
@@ -7,7 +8,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 )
 
 // Gate names what currently blocks a fetch.

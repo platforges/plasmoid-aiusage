@@ -17,9 +17,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/version"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/version"
 )
 
 // errBoom is a runtime failure that is not a setting.
@@ -60,7 +60,7 @@ func TestExecuteVersion(t *testing.T) {
 	got := executeArgs(t, envMap(nil), "version")
 
 	assert.Equal(t, exitOK, got.code)
-	assert.Equal(t, "clankerwatch "+versionLine(version.Current())+"\n", got.stdout)
+	assert.Equal(t, "plasmoid-aiusage "+versionLine(version.Current())+"\n", got.stdout)
 	assert.Empty(t, got.stderr)
 }
 
@@ -95,7 +95,7 @@ func TestExecuteInvalidSetting(t *testing.T) {
 
 			assert.Equal(t, exitInvalidSetting, got.code)
 			assert.Empty(t, got.stdout)
-			assert.Regexp(t, `^clankerwatch: resolve settings: invalid setting: .*\n$`, got.stderr)
+			assert.Regexp(t, `^plasmoid-aiusage: resolve settings: invalid setting: .*\n$`, got.stderr)
 		})
 	}
 }
@@ -108,7 +108,7 @@ func TestExecuteUnknownCommand(t *testing.T) {
 
 	assert.Equal(t, exitFailure, got.code)
 	assert.Empty(t, got.stdout)
-	assert.Contains(t, got.stderr, `clankerwatch: unknown command "srve"`)
+	assert.Contains(t, got.stderr, `plasmoid-aiusage: unknown command "srve"`)
 }
 
 // TestExecuteStatusWithInjectedEnvironment checks status runs offline from
@@ -149,7 +149,7 @@ func TestExecuteStatusUsesXDGDirs(t *testing.T) {
 	stateHome := filepath.Join(home, "state")
 	configHome := filepath.Join(home, "config")
 	claudeDir := filepath.Join(home, "claude")
-	settings := filepath.Join(configHome, "clankerwatch", "config.yaml")
+	settings := filepath.Join(configHome, "plasmoid-aiusage", "config.yaml")
 
 	require.NoError(t, os.MkdirAll(filepath.Dir(settings), 0o700))
 	require.NoError(t, os.WriteFile(settings, []byte("interval: 7m\n"), 0o600))
@@ -174,7 +174,7 @@ func TestExecuteStatusUsesXDGDirs(t *testing.T) {
 	report := decodeReport(t, got.stdout)
 	assert.Equal(t, "hybrid", report.Mode)
 	assert.Equal(t, filepath.Join(claudeDir, ".credentials.json"), report.Credentials)
-	assert.Equal(t, filepath.Join(stateHome, "clankerwatch", "state.json"), report.StateFile)
+	assert.Equal(t, filepath.Join(stateHome, "plasmoid-aiusage", "state.json"), report.StateFile)
 	assert.Equal(t, settings, report.SettingsFile)
 	assert.Equal(t, int64(7*time.Minute), report.Interval, "the settings file in XDG_CONFIG_HOME applies")
 	assert.Equal(t, "logged_out", report.Snapshot.Status)

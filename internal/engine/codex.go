@@ -1,4 +1,5 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 package engine
@@ -10,12 +11,12 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/codex"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/codex"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // codexSource provides the file-backed login and the Codex usage endpoint.

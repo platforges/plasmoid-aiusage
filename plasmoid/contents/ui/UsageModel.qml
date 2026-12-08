@@ -1,11 +1,12 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
+// Copyright (c) Octávio Richter 2026
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 pragma ComponentBehavior: Bound
 
 import QtQuick
 
-// Owns the D-Bus connection to the clankerwatch daemon and turns its snapshot
+// Owns the D-Bus connection to the plasmoid-aiusage daemon and turns its snapshot
 // into display-ready values. Every view binds to this object only.
 QtObject {
     id: model
@@ -191,8 +192,8 @@ QtObject {
         }
         switch (status) {
         case "not_running":
-            return { title: i18n("clankerwatch isn't running"),
-                     body: i18n("The background service should start with this widget. Check it with: systemctl --user status clankerwatch"),
+            return { title: i18n("plasmoid-aiusage isn't running"),
+                     body: i18n("The background service should start with this widget. Check it with: systemctl --user status plasmoid-aiusage"),
                      button: i18n("Try again") };
         case "logged_out":
             return { title: i18n("Claude Code isn't signed in"),
@@ -359,7 +360,7 @@ QtObject {
                 now = Date.now();
             }
         } catch (e) {
-            console.warn("clankerwatch: unreadable snapshot", e);
+            console.warn("plasmoid-aiusage: unreadable snapshot", e);
         }
     }
 
@@ -367,7 +368,7 @@ QtObject {
     // call also starts the daemon through D-Bus activation when it is down.
     function requestRefresh() {
         now = Date.now();
-        daemon.call("Refresh", [], () => {}, reply => console.warn("clankerwatch: Refresh failed:", reply.error.message));
+        daemon.call("Refresh", [], () => {}, reply => console.warn("plasmoid-aiusage: Refresh failed:", reply.error.message));
     }
 
     function refreshIfAllowed() {

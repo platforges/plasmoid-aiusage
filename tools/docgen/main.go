@@ -1,7 +1,7 @@
 // Copyright (c) Nicholas Fedor 2026 <nick@nickfedor.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//go:generate go run github.com/nicholas-fedor/clankerwatch/tools/docgen -out ../../docs/content/cli-reference
+//go:generate go run github.com/platforges/plasmoid-aiusage/tools/docgen -out ../../docs/content/cli-reference
 
 package main
 
@@ -13,7 +13,7 @@ import (
 	"io"
 	"os"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd"
 )
 
 // Exit codes.

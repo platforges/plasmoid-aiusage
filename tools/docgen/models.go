@@ -11,7 +11,7 @@ type commandDoc struct {
 	Index *indexDoc
 	// Title is the page title.
 	Title string
-	// FullPath is the command path from the root, such as "clankerwatch status".
+	// FullPath is the command path from the root, such as "plasmoid-aiusage status".
 	FullPath string
 	// Use is the cobra Use line.
 	Use string

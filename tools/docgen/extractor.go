@@ -156,7 +156,7 @@ func (e *cobraExtractor) buildFlags(flags *pflag.FlagSet) []flagDoc {
 //   - parentPath: the parent's full path, or cmd's own name for the root.
 //
 // Returns:
-//   - string: the full path, such as "clankerwatch status".
+//   - string: the full path, such as "plasmoid-aiusage status".
 func (e *cobraExtractor) buildFullPath(cmd *cobra.Command, parentPath string) string {
 	if cmd.Name() == parentPath {
 		return parentPath

@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/demo/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/demo/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // Errors returned by the test doubles.

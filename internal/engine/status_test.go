@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
 )
 
 // TestStatusFor maps every engine state to the status the widget shows.

@@ -23,7 +23,7 @@ import (
 func newStateFile(t *testing.T) File {
 	t.Helper()
 
-	return File{Path: filepath.Join(t.TempDir(), "clankerwatch", "state.json")}
+	return File{Path: filepath.Join(t.TempDir(), "plasmoid-aiusage", "state.json")}
 }
 
 // dirEntries lists the names in dir.

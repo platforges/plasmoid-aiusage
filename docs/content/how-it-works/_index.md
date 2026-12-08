@@ -6,7 +6,7 @@ weight: 4
 
 ## Architecture
 
-clankerwatch has two halves that talk over the D-Bus session bus:
+plasmoid-aiusage has two halves that talk over the D-Bus session bus:
 
 ```text
  Claude Code's files (read-only)          api.anthropic.com/api/oauth/usage
@@ -15,16 +15,16 @@ clankerwatch has two halves that talk over the D-Bus session bus:
  ~/.claude/sessions/<pid>.json                     |
             \                                      |
              v                                     |
-     clankerwatch serve   (static Go daemon, a D-Bus activated systemd user unit)
-             |   state: ~/.local/state/clankerwatch/state.json
-             |   settings: ~/.config/clankerwatch/config.yaml
+     plasmoid-aiusage serve   (static Go daemon, a D-Bus activated systemd user unit)
+             |   state: ~/.local/state/plasmoid-aiusage/state.json
+             |   settings: ~/.config/plasmoid-aiusage/config.yaml
              |   alerts: org.freedesktop.Notifications
              v
-     session bus: com.nickfedor.ClankerWatch1 at /com/nickfedor/ClankerWatch1
+     session bus: io.github.platforges.AIUsage1 at /io/github/platforges/AIUsage1
              |   properties Snapshot, Settings, Version (JSON strings)
              |   methods Refresh(), SetSettings(s) -> s
              v
-     Plasma widget com.nickfedor.clankerwatch   (pure QML)
+     Plasma widget io.github.platforges.aiusage   (pure QML)
 ```
 
 - **The daemon owns all logic.** It decides when to fetch, keeps backoff and alert state across restarts, and publishes one JSON snapshot that changes only when the data does.
@@ -121,7 +121,7 @@ The backoff and the token block are saved in the state file, so restarting the d
 
 ## The D-Bus contract
 
-The daemon owns `com.nickfedor.ClankerWatch1` on the session bus and exports one object at `/com/nickfedor/ClankerWatch1` with the interface `com.nickfedor.ClankerWatch1`.
+The daemon owns `io.github.platforges.AIUsage1` on the session bus and exports one object at `/io/github/platforges/AIUsage1` with the interface `io.github.platforges.AIUsage1`.
 
 | Member | Kind | Contents |
 | --- | --- | --- |
@@ -136,10 +136,10 @@ Properties are JSON strings, so every update is atomic and QML never decodes D-B
 Read them with `busctl`:
 
 ```bash
-busctl --user get-property com.nickfedor.ClankerWatch1 \
-  /com/nickfedor/ClankerWatch1 com.nickfedor.ClankerWatch1 Snapshot
-busctl --user call com.nickfedor.ClankerWatch1 \
-  /com/nickfedor/ClankerWatch1 com.nickfedor.ClankerWatch1 Refresh
+busctl --user get-property io.github.platforges.AIUsage1 \
+  /io/github/platforges/AIUsage1 io.github.platforges.AIUsage1 Snapshot
+busctl --user call io.github.platforges.AIUsage1 \
+  /io/github/platforges/AIUsage1 io.github.platforges.AIUsage1 Refresh
 ```
 
 ### Snapshot
@@ -197,15 +197,15 @@ Each entry in `bars`:
 | `notify` | array | The alert thresholds in percent, empty when alerts are off |
 | `notifyAuth` | boolean | Whether the login alert is on |
 | `codexEnabled` | boolean | Whether the Codex display is enabled |
-| `locked` | object | Each key an environment variable or flag holds, mapped to that source, such as `{"interval": "CLANKERWATCH_INTERVAL"}` |
+| `locked` | object | Each key an environment variable or flag holds, mapped to that source, such as `{"interval": "AIUSAGE_INTERVAL"}` |
 | `file` | string | The settings file path |
 | `editable` | boolean | `false` when the daemon cannot change settings, such as in demo mode |
 
 `SetSettings` takes a JSON object with any of `mode`, `intervalSeconds`, `idleIntervalSeconds`, `notify`, `notifyAuth`, and `codexEnabled`. Absent fields stay unchanged, and unknown fields are rejected:
 
 ```bash
-busctl --user call com.nickfedor.ClankerWatch1 \
-  /com/nickfedor/ClankerWatch1 com.nickfedor.ClankerWatch1 \
+busctl --user call io.github.platforges.AIUsage1 \
+  /io/github/platforges/AIUsage1 io.github.platforges.AIUsage1 \
   SetSettings s '{"intervalSeconds": 600}'
 ```
 
@@ -213,7 +213,7 @@ The daemon writes the change into `config.yaml`, keeping its comments, and resol
 
 ## Efficiency
 
-clankerwatch is meant to be invisible in `top`:
+plasmoid-aiusage is meant to be invisible in `top`:
 
 - On Plasma 6.4 and later the widget never polls. The daemon pushes changes, and an unchanged snapshot emits no signal. Plasma 6.3 cannot receive D-Bus signals in QML, so there the widget reads the snapshot every 5 seconds while the daemon runs, and every second for 10 seconds after a refresh or settings change.
 - The daemon sleeps between wakes, at most every 2 minutes, and reads a file only after it changed.
@@ -224,7 +224,7 @@ clankerwatch is meant to be invisible in `top`:
 
 ## State
 
-The daemon keeps `state.json` in `$XDG_STATE_HOME/clankerwatch`, normally `~/.local/state/clankerwatch`. It holds:
+The daemon keeps `state.json` in `$XDG_STATE_HOME/plasmoid-aiusage`, normally `~/.local/state/plasmoid-aiusage`. It holds:
 
 - The last good usage payload, with when and where it came from and its account.
 - The backoff and any token block, so a restart cannot ignore a `Retry-After`.

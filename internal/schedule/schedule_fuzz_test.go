@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
 )
 
 // fuzzBase anchors the fuzzed offsets, so every generated time is far from

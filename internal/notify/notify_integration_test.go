@@ -16,9 +16,9 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/notify/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/notify/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // flowNow is the start of the alert flows.
@@ -93,7 +93,7 @@ func TestAlertFlow(t *testing.T) {
 		RunAndReturn(notifyReply(&captured, 22)).
 		Once()
 
-	sender := notify.NewSender(caller, "clankerwatch")
+	sender := notify.NewSender(caller, "plasmoid-aiusage")
 	resets := flowNow.Add(3 * time.Hour)
 	bar := func(percent float64) usage.Bar {
 		return usage.Bar{ID: "session", Label: "Current session", Percent: percent, ResetsAt: resets}
@@ -127,7 +127,7 @@ func TestAlertFlow(t *testing.T) {
 	assert.Empty(t, deliver(t, &restored, sender, flowNow.Add(4*time.Minute), bar(100)))
 
 	require.Len(t, captured, 2)
-	assert.Equal(t, "clankerwatch", captured[0][0])
+	assert.Equal(t, "plasmoid-aiusage", captured[0][0])
 	assert.Equal(t, uint32(0), captured[0][1])
 	assert.Equal(t, uint32(21), captured[1][1])
 	assert.Equal(t, "Current session at 96%", captured[1][3])
@@ -147,7 +147,7 @@ func TestAlertFlowJump(t *testing.T) {
 		RunAndReturn(notifyReply(&captured, 9)).
 		Once()
 
-	sender := notify.NewSender(caller, "clankerwatch")
+	sender := notify.NewSender(caller, "plasmoid-aiusage")
 	session := usage.Bar{ID: "session", Label: "Current session", Percent: 50, ResetsAt: flowNow.Add(time.Hour)}
 	credit := usage.Bar{ID: "credit", Label: "Extra usage", Percent: 100, Credit: true}
 
@@ -183,7 +183,7 @@ func TestAlertFlowSendFailure(t *testing.T) {
 		Return(&dbus.Call{Body: []any{uint32(3)}}).
 		Once()
 
-	sender := notify.NewSender(caller, "clankerwatch")
+	sender := notify.NewSender(caller, "plasmoid-aiusage")
 	bar := usage.Bar{ID: "session", Label: "Current session", Percent: 85, ResetsAt: flowNow.Add(time.Hour)}
 
 	var ledger notify.Ledger
@@ -216,7 +216,7 @@ func TestAuthMessageFlow(t *testing.T) {
 		RunAndReturn(notifyReply(&captured, 4)).
 		Once()
 
-	id, err := notify.NewSender(caller, "clankerwatch").Send(t.Context(), notify.AuthMessage())
+	id, err := notify.NewSender(caller, "plasmoid-aiusage").Send(t.Context(), notify.AuthMessage())
 	require.NoError(t, err)
 	assert.Equal(t, uint32(4), id)
 

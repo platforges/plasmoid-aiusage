@@ -1,30 +1,30 @@
-# Contributing to clankerwatch
+# Contributing to plasmoid-aiusage
 
-Thank you for your interest in contributing to clankerwatch.
+Thank you for your interest in contributing to plasmoid-aiusage.
 
 This guide explains how to report a problem and how the project fits together. It also covers building, testing, and preparing a change for review.
 
-clankerwatch reads Claude Code's login to ask for your usage. It is responsible for a credential it did not issue. The [project rules](#project-rules) keep that use minimal and safe. They apply to every change, including small ones.
+plasmoid-aiusage reads Claude Code's login to ask for your usage. It is responsible for a credential it did not issue. The [project rules](#project-rules) keep that use minimal and safe. They apply to every change, including small ones.
 
 ## Reporting a problem
 
-Open an issue on [GitHub](https://github.com/nicholas-fedor/clankerwatch/issues). A useful report includes:
+Open an issue on [GitHub](https://github.com/platforges/plasmoid-aiusage/issues). A useful report includes:
 
-- The output of `clankerwatch version`.
+- The output of `plasmoid-aiusage version`.
 - Your distribution and the output of `plasmashell --version`.
 - What you expected and what happened instead.
-- The output of `clankerwatch status`.
-- The daemon's log from around the time of the problem. `journalctl --user -u clankerwatch -n 50` prints it.
+- The output of `plasmoid-aiusage status`.
+- The daemon's log from around the time of the problem. `journalctl --user -u plasmoid-aiusage -n 50` prints it.
 
-[Troubleshooting](https://clankerwatch.nickfedor.com/troubleshooting/) explains how to turn on debug logging. The token never appears in the log at any level. The log and the status output do show your file paths. Review them before you share them.
+[Troubleshooting](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/troubleshooting/_index.md) explains how to turn on debug logging. The token never appears in the log at any level. The log and the status output do show your file paths. Review them before you share them.
 
 ### Security issues
 
-Don't report a vulnerability in a public issue. Report it privately through [GitHub's security advisories](https://github.com/nicholas-fedor/clankerwatch/security/advisories/new) instead.
+Don't report a vulnerability in a public issue. Report it privately through [GitHub's security advisories](https://github.com/platforges/plasmoid-aiusage/security/advisories/new) instead.
 
 ## Before you start a change
 
-Open an issue before a large change, a new dependency, or a change to how clankerwatch reads Claude Code's files or calls the usage endpoint. Agreeing on the approach first saves rework on both sides. A typo fix or a small bug fix can go straight to a pull request.
+Open an issue before a large change, a new dependency, or a change to how plasmoid-aiusage reads Claude Code's files or calls the usage endpoint. Agreeing on the approach first saves rework on both sides. A typo fix or a small bug fix can go straight to a pull request.
 
 ## Setting up
 
@@ -47,8 +47,8 @@ Open an issue before a large change, a new dependency, or a change to how clanke
 ### First build
 
 ```bash
-git clone https://github.com/nicholas-fedor/clankerwatch.git
-cd clankerwatch
+git clone https://github.com/platforges/plasmoid-aiusage.git
+cd plasmoid-aiusage
 task check
 ```
 
@@ -82,7 +82,7 @@ Pull request checks run the Go tests, the linters, `task modernize`, `task polic
 
 ### How it fits together
 
-clankerwatch has two halves that talk over the D-Bus session bus. The daemon owns all logic and publishes one JSON snapshot. The widget only renders that snapshot. [How it works](https://clankerwatch.nickfedor.com/how-it-works/) describes the architecture and the D-Bus contract in full.
+plasmoid-aiusage has two halves that talk over the D-Bus session bus. The daemon owns all logic and publishes one JSON snapshot. The widget only renders that snapshot. [How it works](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/how-it-works/_index.md) describes the architecture and the D-Bus contract in full.
 
 | Path | Holds |
 | --- | --- |
@@ -110,28 +110,28 @@ The `Snapshot` and `Settings` JSON documents are the contract between the daemon
 
 These rules take priority over every other goal:
 
-- **clankerwatch opens provider files for reading only.** The daemon's own files live in its own directories.
+- **plasmoid-aiusage opens provider files for reading only.** The daemon's own files live in its own directories.
 - **It never refreshes the token.** Claude Code's refresh tokens rotate and are single use. A refresh by any other program signs Claude Code out. `task policy-check` fails on token refresh code.
 - **It reads only what it needs.** The credentials decoder skips the refresh token. The daemon never opens Claude Code's `.key` files.
 - **Each token goes to its provider.** The Claude Code token goes to `https://api.anthropic.com/api/oauth/usage`. The Codex token goes to `https://chatgpt.com/backend-api/wham/usage` when the user enables Codex. The client refuses redirects. The daemon sends no telemetry.
 - **The token never leaks.** It lives in a type that prints as a redaction marker in every format. It is never logged or stored.
-- **Every request identifies itself honestly** as `clankerwatch/<version>`. clankerwatch never poses as Claude Code.
+- **Every request identifies itself honestly** as `plasmoid-aiusage/<version>`. plasmoid-aiusage never poses as Claude Code.
 - **Requests stay rare.** The daemon asks at most every 2 minutes, and every 5 minutes by default. It uses Claude Code's own cached result whenever that is newer, and it honors the endpoint's backoff.
 - **The widget only renders.** It starts no processes and never polls. Its one timer updates countdown text.
-- **The bus name is the same everywhere.** `task policy-check` compares `com.nickfedor.ClankerWatch1` across the files that name it.
+- **The bus name is the same everywhere.** `task policy-check` compares `io.github.platforges.AIUsage1` across the files that name it.
 
-[Security](https://clankerwatch.nickfedor.com/security/) explains each rule for users.
+[Security](https://github.com/platforges/plasmoid-aiusage/blob/main/docs/content/security/_index.md) explains each rule for users.
 
 ### Dependencies
 
-clankerwatch prefers the standard library and a little code of its own over a new module. Propose a new module in an issue first. Say who maintains it and which modules it pulls in. `go mod graph` and `go mod why -m` show them.
+plasmoid-aiusage prefers the standard library and a little code of its own over a new module. Propose a new module in an issue first. Say who maintains it and which modules it pulls in. `go mod graph` and `go mod why -m` show them.
 
 ## Working on the widget
 
 Plasma loads a widget's QML only when it starts, so the widget needs a reinstall and a restart to show a change.
 
 - `task update` reinstalls from your checkout and restarts the daemon. It restarts plasmashell only when the widget's files changed, which briefly blinks the panel.
-- `task demo` stops the service and replays canned states about every 12 seconds. It covers every state the widget shows, without reading Claude Code's files or using the network. `systemctl --user start clankerwatch` returns to real data afterwards.
+- `task demo` stops the service and replays canned states about every 12 seconds. It covers every state the widget shows, without reading Claude Code's files or using the network. `systemctl --user start plasmoid-aiusage` returns to real data afterwards.
 - `plasmoidviewer -a plasmoid` shows the widget from your checkout in its own window. Run it with `task demo` to see each state without touching your panel.
 
 `task uninstall` removes the user install and keeps your settings and state.
@@ -163,8 +163,8 @@ Never edit a generated file by hand. Change its source instead.
 | Generated file | Source | How it is updated |
 | --- | --- | --- |
 | `**/mocks/*.go` | The interfaces they mock | Run `task mocks` and commit the result |
-| `docs/content/cli-reference/` | The command tree and its help text | A workflow opens a pull request after a change lands on `main`. `task docs` previews it |
-| `CHANGELOG.md` | The commit messages | A workflow opens a pull request after a change lands on `main` |
+| `docs/content/cli-reference/` | The command tree and its help text | Run `task docs` and commit the result |
+| `CHANGELOG.md` | The commit messages | Run `task changelog` before a release and commit the result |
 
 ## Code style
 
@@ -172,7 +172,7 @@ Never edit a generated file by hand. Change its source instead.
 
 ### Doc comments
 
-- Every Go file starts with the copyright line and `SPDX-License-Identifier: AGPL-3.0-or-later`.
+- Every Go file starts with the original copyright line, `Copyright (c) Nicholas Fedor <year> <nick@nickfedor.com>`, and `SPDX-License-Identifier: AGPL-3.0-or-later`. A file created or changed in this fork adds `Copyright (c) Octávio Richter <year>` between them. golangci-lint's goheader check enforces this.
 - Every package has a `doc.go`.
 - Every declaration has a doc comment. It is a complete sentence that starts with the name.
 - A function's comment then lists `Parameters:` and `Returns:`. It omits an empty section.
@@ -220,7 +220,7 @@ When you change behavior or settings, update the matching page in the same pull 
 
 ### Commit messages
 
-clankerwatch uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). [git-cliff](https://git-cliff.org/) builds the changelog from commit messages. A clear message therefore becomes a clear release note.
+plasmoid-aiusage uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). [git-cliff](https://git-cliff.org/) builds the changelog from commit messages. A clear message therefore becomes a clear release note.
 
 ```text
 fix(plasmoid): show the limits the account has in the panel
@@ -253,4 +253,4 @@ A maintainer tags a release from `main` with `task tag:bump-patch`, `task tag:bu
 
 ## License
 
-clankerwatch is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE.md). Contributions are accepted under the same license.
+plasmoid-aiusage is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE.md). Contributions are accepted under the same license.

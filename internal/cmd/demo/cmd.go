@@ -9,8 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // Demoer replays canned usage states.
@@ -47,8 +47,8 @@ The real engine runs on scripted data, so alerts fire as they would for real.
 Nothing reads Claude Code's files or uses the network. Stop the service first,
 because only one process can own the bus name.`,
 		Example: `# Replay states without sending desktop notifications.
-systemctl --user stop clankerwatch
-clankerwatch demo --notify "" --notify-auth=false`,
+systemctl --user stop plasmoid-aiusage
+plasmoid-aiusage demo --notify "" --notify-auth=false`,
 		Args: cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
 			cfg, err := resolve()

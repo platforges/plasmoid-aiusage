@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
 )
 
 // BenchmarkBuildSnapshot measures rendering the snapshot on every wake.

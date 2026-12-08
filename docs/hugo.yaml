@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=https://www.schemastore.org/hugo.json
 
-# clankerwatch documentation site Hugo configuration
+# plasmoid-aiusage documentation site Hugo configuration
 
-baseURL: https://clankerwatch.nickfedor.com/
+baseURL: https://platforges.github.io/plasmoid-aiusage/
 locale: en-us
-title: clankerwatch
+title: plasmoid-aiusage
 
 # https://gohugo.io/getting-started/configuration/#ignorelogs
 ignoreLogs: ["warning-goldmark-raw-html"]
@@ -34,7 +34,7 @@ menus:
         type: search
     - name: GitHub
       weight: 6
-      url: "https://github.com/nicholas-fedor/clankerwatch"
+      url: "https://github.com/platforges/plasmoid-aiusage"
       params:
         icon: github
     - name: Theme Toggle
@@ -58,7 +58,7 @@ params:
   # https://imfing.github.io/hextra/docs/guide/configuration/#page-edit-link
   editURL:
     enable: true
-    base: "https://github.com/nicholas-fedor/clankerwatch/edit/main/docs/content"
+    base: "https://github.com/platforges/plasmoid-aiusage/edit/main/docs/content"
 
   # https://imfing.github.io/hextra/docs/guide/configuration/#external-link-decoration
   externalLinkDecoration: true

@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // testDirs returns directories rooted in a temporary directory.
@@ -54,7 +54,7 @@ func TestDefaultsOverriddenLikeTheCommandLine(t *testing.T) {
 	require.NoError(t, cfg.Validate())
 	assert.Equal(t, config.ModeCacheOnly, cfg.Mode)
 	assert.Equal(t, []float64{50, 75, 95}, cfg.Thresholds)
-	assert.Equal(t, filepath.Join(dirs.StateHome, "clankerwatch", "state.json"), cfg.StateFile())
+	assert.Equal(t, filepath.Join(dirs.StateHome, "plasmoid-aiusage", "state.json"), cfg.StateFile())
 
 	warn, crit := cfg.ColorThresholds()
 	assert.InDelta(t, 50.0, warn, 1e-9)
@@ -126,7 +126,7 @@ func TestEnvironmentNamesArePrefixed(t *testing.T) {
 		config.EnvMode, config.EnvInterval, config.EnvIdleInterval, config.EnvNotify,
 		config.EnvNotifyAuth, config.EnvLogLevel, config.EnvStateDir, config.EnvConfig,
 	} {
-		assert.Regexp(t, `^CLANKERWATCH_[A-Z_]+$`, name)
+		assert.Regexp(t, `^AIUSAGE_[A-Z_]+$`, name)
 	}
 
 	assert.Equal(t, "CLAUDE_CONFIG_DIR", config.EnvClaudeConfigDir)

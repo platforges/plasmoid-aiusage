@@ -57,7 +57,7 @@ func TestDefault(t *testing.T) {
 	assert.True(t, got.NotifyAuth)
 	assert.Empty(t, got.ClaudeDir)
 	assert.Equal(t, "/home/user", got.Home)
-	assert.Equal(t, filepath.Join("/home/user/.local/state", "clankerwatch"), got.StateDir)
+	assert.Equal(t, filepath.Join("/home/user/.local/state", "plasmoid-aiusage"), got.StateDir)
 	assert.Equal(t, slog.LevelInfo, got.LogLevel)
 	require.NotNil(t, got.Overrides, "callers record overrides without allocating")
 	assert.Empty(t, got.Overrides)

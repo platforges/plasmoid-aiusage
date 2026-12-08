@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/app"
+	"github.com/platforges/plasmoid-aiusage/internal/app"
 )
 
 // TestRunExitCodes checks the process entry point end to end.
@@ -27,10 +27,10 @@ func TestRunExitCodes(t *testing.T) {
 		args   []string
 		code   int
 	}{
-		{name: "version", args: []string{"version"}, code: 0, stdout: "clankerwatch "},
+		{name: "version", args: []string{"version"}, code: 0, stdout: "plasmoid-aiusage "},
 		{name: "invalid setting", args: []string{"status", "--interval", "1s"}, code: 2, stderr: "invalid setting"},
 		{name: "unknown command", args: []string{"srve"}, code: 1, stderr: "unknown command"},
-		{name: "stray argument", args: []string{"version", "extra"}, code: 1, stderr: "clankerwatch: "},
+		{name: "stray argument", args: []string{"version", "extra"}, code: 1, stderr: "plasmoid-aiusage: "},
 	}
 
 	for _, tt := range tests {
@@ -61,7 +61,7 @@ func runProcess(t *testing.T, args ...string) (string, string, int) {
 
 	t.Cleanup(func() { os.Args, os.Stdout, os.Stderr = arguments, realStdout, realStderr })
 
-	os.Args = append([]string{"clankerwatch"}, args...)
+	os.Args = append([]string{"plasmoid-aiusage"}, args...)
 	os.Stdout, os.Stderr = stdout, stderr
 
 	code := app.Run(t.Context())

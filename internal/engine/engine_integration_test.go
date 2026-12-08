@@ -23,14 +23,14 @@ import (
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/claudecode"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/engine"
-	"github.com/nicholas-fedor/clankerwatch/internal/engine/mocks"
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/schedule"
-	"github.com/nicholas-fedor/clankerwatch/internal/state"
-	"github.com/nicholas-fedor/clankerwatch/internal/usage"
+	"github.com/platforges/plasmoid-aiusage/internal/claudecode"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/engine"
+	"github.com/platforges/plasmoid-aiusage/internal/engine/mocks"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/schedule"
+	"github.com/platforges/plasmoid-aiusage/internal/state"
+	"github.com/platforges/plasmoid-aiusage/internal/usage"
 )
 
 // fakeFetcher answers fetches from a script and records when they happened.
@@ -1035,7 +1035,7 @@ func TestRunAgainstTheUsageClient(t *testing.T) {
 		for _, header := range headers {
 			assert.Equal(t, "Bearer token", header.Get("Authorization"))
 			assert.Equal(t, "oauth-2025-04-20", header.Get("Anthropic-Beta"))
-			assert.Equal(t, "clankerwatch/test", header.Get("User-Agent"))
+			assert.Equal(t, "plasmoid-aiusage/test", header.Get("User-Agent"))
 		}
 
 		view = run.view(t)

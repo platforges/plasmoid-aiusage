@@ -29,9 +29,9 @@ func TestWriteString(t *testing.T) {
 
 	var out bytes.Buffer
 
-	err := WriteString(&out, "clankerwatch v1\n")
+	err := WriteString(&out, "plasmoid-aiusage v1\n")
 	require.NoError(t, err)
-	assert.Equal(t, "clankerwatch v1\n", out.String())
+	assert.Equal(t, "plasmoid-aiusage v1\n", out.String())
 }
 
 // TestWriteStringWrapsTheFailure checks both sentinels survive.

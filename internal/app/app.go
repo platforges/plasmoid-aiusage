@@ -9,18 +9,18 @@ import (
 	"io"
 	"os"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/bus"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/demo"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/notifytest"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/options"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/serve"
-	"github.com/nicholas-fedor/clankerwatch/internal/cmd/status"
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
-	"github.com/nicholas-fedor/clankerwatch/internal/daemon"
-	"github.com/nicholas-fedor/clankerwatch/internal/engine"
-	"github.com/nicholas-fedor/clankerwatch/internal/notify"
-	"github.com/nicholas-fedor/clankerwatch/internal/version"
+	"github.com/platforges/plasmoid-aiusage/internal/bus"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/demo"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/notifytest"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/options"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/serve"
+	"github.com/platforges/plasmoid-aiusage/internal/cmd/status"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/daemon"
+	"github.com/platforges/plasmoid-aiusage/internal/engine"
+	"github.com/platforges/plasmoid-aiusage/internal/notify"
+	"github.com/platforges/plasmoid-aiusage/internal/version"
 )
 
 const (
@@ -46,7 +46,7 @@ var (
 	_ engine.Notifier   = (*notify.DBusSender)(nil)
 )
 
-// Run executes one clankerwatch invocation.
+// Run executes one plasmoid-aiusage invocation.
 //
 // Parameters:
 //   - ctx: cancellation, including signal shutdown.

@@ -1,9 +1,9 @@
-# clankerwatch settings, normally ~/.config/clankerwatch/config.yaml.
+# plasmoid-aiusage settings, normally ~/.config/plasmoid-aiusage/config.yaml.
 # The widget's settings page edits this file and applies changes at once.
-# After editing it by hand, apply it with: systemctl --user reload clankerwatch
+# After editing it by hand, apply it with: systemctl --user reload plasmoid-aiusage
 #
 # Every key is optional and an absent key keeps its default. Unknown keys are
-# errors, so a typo never passes silently. A CLANKERWATCH_* environment
+# errors, so a typo never passes silently. A AIUSAGE_* environment
 # variable overrides a key here, and a command-line flag overrides both.
 
 # hybrid: poll the usage endpoint with Claude Code's login (read-only) and
@@ -26,7 +26,7 @@
 # debug, info, warn or error.
 #logLevel: info
 
-# Override the state directory, default $XDG_STATE_HOME/clankerwatch.
+# Override the state directory, default $XDG_STATE_HOME/plasmoid-aiusage.
 #stateDir: ""
 
 # Only when Claude Code runs with a custom config directory.

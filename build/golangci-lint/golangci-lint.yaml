@@ -1,8 +1,8 @@
 ######################################################################################################
 #                                                                                                    #
-#                             clankerwatch golangci-lint Configuration                              #
+#                            plasmoid-aiusage golangci-lint Configuration                            #
 #                                                                                                    #
-# clankerwatch: https://github.com/nicholas-fedor/clankerwatch                                     #
+# plasmoid-aiusage: https://github.com/platforges/plasmoid-aiusage                                   #
 # Golangci-lint: https://golangci-lint.run/                                                          #
 # yaml-language-server: $schema=https://golangci-lint.run/jsonschema/golangci.jsonschema.json        #
 #                                                                                                    #
@@ -1068,11 +1068,13 @@ linters:
           # Override the builtin YEAR, which tracks the clock and fails on 1 January 2027.
           # Matches 2026 and any later four-digit year. Anchored so it cannot skip ahead.
           YEAR: "^(?:202[6-9]|20[3-9][0-9]|2[1-9][0-9]{2}|[3-9][0-9]{3})"
+          # Optional second copyright line for files changed in this fork.
+          FORK: "^(?:\nCopyright \\(c\\) Octávio Richter (?:202[6-9]|20[3-9][0-9]|2[1-9][0-9]{2}|[3-9][0-9]{3}))?"
       # The template used for checking.
       # Put here copyright header template for source code files.
       # Default: ""
       template: |-
-        Copyright (c) {{ AUTHOR }} {{ YEAR }} <{{ EMAIL }}>
+        Copyright (c) {{ AUTHOR }} {{ YEAR }} <{{ EMAIL }}>{{ FORK }}
         SPDX-License-Identifier: AGPL-3.0-or-later
 
       # As alternative of directive 'template', you may put the path to file with the template source.
@@ -3930,7 +3932,7 @@ formatters:
       sections:
         - standard # Standard section: captures all standard packages.
         - default # Default section: contains all imports that could not be matched to another section type.
-        - prefix(github.com/nicholas-fedor/clankerwatch) # Custom section: groups all imports with the specified Prefix.
+        - prefix(github.com/platforges/plasmoid-aiusage) # Custom section: groups all imports with the specified Prefix.
         - blank # Blank section: contains all blank imports. This section is not present unless explicitly enabled.
         - dot # Dot section: contains all dot imports. This section is not present unless explicitly enabled.
         - alias # Alias section: contains all alias imports. This section is not present unless explicitly enabled.
@@ -3969,7 +3971,7 @@ formatters:
     gofumpt:
       # Module path which contains the source code being formatted.
       # Default: ""
-      module-path: github.com/nicholas-fedor/clankerwatch
+      module-path: github.com/platforges/plasmoid-aiusage
 
       # Group consecutive parameters that share a type.
       extra:
@@ -3988,7 +3990,7 @@ formatters:
       # with the given prefixes are grouped after 3rd-party packages.
       # Default: []
       local-prefixes:
-        - github.com/nicholas-fedor/clankerwatch
+        - github.com/platforges/plasmoid-aiusage
 
     golines:
       # Target maximum line length.

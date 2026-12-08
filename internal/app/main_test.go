@@ -11,7 +11,7 @@ import (
 
 	"github.com/adrg/xdg"
 
-	"github.com/nicholas-fedor/clankerwatch/internal/config"
+	"github.com/platforges/plasmoid-aiusage/internal/config"
 )
 
 // TestMain runs the package's tests against an empty temporary home.
@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 // Returns:
 //   - int: the exit code of the test run.
 func runIsolated(m *testing.M) int {
-	home, err := os.MkdirTemp("", "clankerwatch-app")
+	home, err := os.MkdirTemp("", "plasmoid-aiusage-app")
 	if err != nil {
 		_, _ = fmt.Fprintln(os.Stderr, "create a temporary home:", err)
 
