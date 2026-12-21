@@ -14,7 +14,7 @@ on:
       - go.sum
       - main.go
   schedule:
-    - cron: "0 0 * * *"
+    - cron: "0 0 1 * *"
 
 env:
   OUTPUT_FILE: results.sarif
