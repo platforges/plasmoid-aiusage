@@ -84,6 +84,52 @@ sha256sum --ignore-missing -c checksums.txt
 
 Each release also has a `.tar.gz` archive per architecture, such as `plasmoid-aiusage_linux_amd64_<version>.tar.gz`. It holds the binary, the files under `build/package/` (the unit, the D-Bus activation file, and the example settings), and the `plasmoid/` widget package, so you can place the files by hand.
 
+## NixOS and Nix
+
+The repository is a [flake](https://wiki.nixos.org/wiki/Flakes). Its default package installs the published release binary, so nothing is compiled.
+
+On NixOS, add the input and the package to your system flake:
+
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    plasmoid-aiusage = {
+      url = "github:platforges/plasmoid-aiusage";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs = { nixpkgs, plasmoid-aiusage, ... }: {
+    nixosConfigurations.myhost = nixpkgs.lib.nixosSystem {
+      modules = [
+        ./configuration.nix
+        ({ pkgs, ... }: {
+          environment.systemPackages = [
+            plasmoid-aiusage.packages.${pkgs.stdenv.hostPlatform.system}.default
+          ];
+        })
+      ];
+    };
+  };
+}
+```
+
+To install it for your user only, without changing the system configuration:
+
+```bash
+nix profile add github:platforges/plasmoid-aiusage
+```
+
+Log out and back in after the first install. The session then finds the widget, the systemd unit, and the D-Bus activation file. There is no service to enable.
+
+| Package | What it is |
+| --- | --- |
+| `default` | The latest release, from its published `.deb` |
+| `source` | The current `main` branch, built from source |
+
+To update, run `nix flake update plasmoid-aiusage` and rebuild, or run `nix profile upgrade plasmoid-aiusage`. Then restart the daemon and plasmashell as described in [Update](#update).
+
 ## From source
 
 Building needs Go 1.27 and [Task](https://taskfile.dev), packaged as `go-task` on Arch. Installing needs `kpackagetool6`, which ships with Plasma.
@@ -143,7 +189,10 @@ sudo apt remove plasmoid-aiusage       # Debian and Ubuntu
 sudo dnf remove plasmoid-aiusage       # Fedora and openSUSE
 sudo apk del plasmoid-aiusage          # Alpine
 sudo pacman -R plasmoid-aiusage        # Arch
+nix profile remove plasmoid-aiusage    # Nix profile
 ```
+
+On NixOS, remove the package from your configuration and rebuild.
 
 For a source install, run this from the checkout:
 

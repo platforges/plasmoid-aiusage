@@ -22,8 +22,12 @@ vars:
     -X '{{.MODULE}}/internal/version.Version={{.VERSION}}'
     -X '{{.MODULE}}/internal/version.CommitSHA={{.COMMIT_SHA}}'
     -X '{{.MODULE}}/internal/version.BuildTime={{.BUILD_TIME}}'
-  QMLLINT: /usr/lib/qt6/bin/qmllint
-  QMLTESTRUNNER: /usr/lib/qt6/bin/qmltestrunner
+  QMLLINT:
+    sh: echo "${QMLLINT:-/usr/lib/qt6/bin/qmllint}"
+  QMLTESTRUNNER:
+    sh: echo "${QMLTESTRUNNER:-/usr/lib/qt6/bin/qmltestrunner}"
+  QMLDIR:
+    sh: echo "${QMLDIR:-/usr/lib/qt6/qml}"
   BINDIR:
     sh: echo "${BINDIR:-$HOME/.local/bin}"
   CONFIG_HOME:
@@ -105,7 +109,7 @@ tasks:
     desc: "Lint the widget QML with the Qt 6 qmllint"
     # i18n() is injected by Plasma at runtime, so unqualified-access warnings are noise.
     cmds:
-      - "{{.QMLLINT}} -I /usr/lib/qt6/qml --unqualified disable plasmoid/contents/ui/*.qml"
+      - "{{.QMLLINT}} -I {{.QMLDIR}} --unqualified disable plasmoid/contents/ui/*.qml"
 
   qmltest:
     desc: "Test the widget's QML logic with the Qt 6 qmltestrunner"
@@ -268,6 +272,28 @@ tasks:
     desc: "Build every target and package locally without signing or publishing"
     cmds:
       - goreleaser release --snapshot --clean --skip=sign --config build/goreleaser/goreleaser.yaml
+
+  nix:release:
+    desc: "Point the Nix package at the latest published release"
+    # The hashes come from the release's own checksums, so this runs after the
+    # release workflow has published them.
+    vars:
+      REPO_URL: https://github.com/platforges/plasmoid-aiusage
+    cmds:
+      - |
+        set -eu
+        tag=$(basename "$(curl -fsSL -o /dev/null -w '%{url_effective}' {{.REPO_URL}}/releases/latest)")
+        version=${tag#v}
+        sums=$(curl -fsSL "{{.REPO_URL}}/releases/download/$tag/checksums.txt")
+        sum() {
+          printf '%s\n' "$sums" | awk -v f="plasmoid-aiusage_linux_$1_$version.deb" \
+            '$2 == f { print $1; found = 1 } END { exit !found }'
+        }
+        amd64=$(sum amd64)
+        arm64=$(sum arm64v8)
+        printf '{\n  "version": "%s",\n  "sha256": {\n    "x86_64-linux": "%s",\n    "aarch64-linux": "%s"\n  }\n}\n' \
+          "$version" "$amd64" "$arm64" > nix/release.json
+        echo "nix/release.json now points at $tag"
 
   tag:bump-*:
     desc: "Tag the next release on main and push it to origin. Run tag:bump-major, tag:bump-minor, or tag:bump-patch"

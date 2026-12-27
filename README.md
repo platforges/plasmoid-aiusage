@@ -61,6 +61,12 @@ Every [release](https://github.com/platforges/plasmoid-aiusage/releases/latest) 
   sudo pacman -U ./plasmoid-aiusage_linux_*.pkg.tar.zst
   ```
 
+- NixOS with flakes. The [Nix instructions](https://platforges.github.io/plasmoid-aiusage/installation/#nixos-and-nix) cover a system configuration:
+
+  ```sh
+  nix profile add github:platforges/plasmoid-aiusage
+  ```
+
 > [!TIP]
 > Releases are signed. See [Verify a download](https://platforges.github.io/plasmoid-aiusage/installation/#verify-a-download) to check one before installing it.
 
