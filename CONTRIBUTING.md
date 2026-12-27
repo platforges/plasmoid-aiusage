@@ -44,6 +44,10 @@ Open an issue before a large change, a new dependency, or a change to how plasmo
 | [Hugo](https://gohugo.io/installation/) 0.146.0 or later | Previewing the documentation site |
 | [GoReleaser](https://goreleaser.com/install/) | Optional. Building the release packages locally |
 
+### Nix development shell
+
+With [Nix](https://nixos.org/download/) and flakes enabled, `nix develop` opens a shell with every tool in the table. It also points `task qmllint` and `task qmltest` at its own Qt. Installing and running the widget still needs a Plasma session.
+
 ### First build
 
 ```bash
@@ -99,6 +103,7 @@ plasmoid-aiusage has two halves that talk over the D-Bus session bus. The daemon
 | `internal/daemon` | The operations each command runs, wired from the packages above |
 | `internal/config`, `internal/state` | The settings with their validation, and the state kept across restarts |
 | `plasmoid/` | The Plasma widget, written in QML only |
+| `flake.nix`, `nix/` | The Nix packages and development shell |
 | `build/` | Tool configs, plus the systemd unit, D-Bus activation file, and example settings under `build/package/` |
 | `test/qml/` | The widget's QML tests |
 | `tools/docgen` | The generator for the CLI reference |
@@ -125,6 +130,8 @@ These rules take priority over every other goal:
 ### Dependencies
 
 plasmoid-aiusage prefers the standard library and a little code of its own over a new module. Propose a new module in an issue first. Say who maintains it and which modules it pulls in. `go mod graph` and `go mod why -m` show them.
+
+A change to `go.mod` or `go.sum` also changes `vendorHash` in `nix/source.nix`. `nix build .#source` fails on a stale hash and prints the new one.
 
 ## Working on the widget
 
@@ -248,6 +255,8 @@ In the description, say what problem the change solves and how. Link the issue i
 ## Releases
 
 A maintainer tags a release from `main` with `task tag:bump-patch`, `task tag:bump-minor`, or `task tag:bump-major`. The task fetches `origin` first. It refuses unless `HEAD` is a clean `main` that matches `origin/main` and has no release tag. It asks for confirmation and then pushes an annotated `vX.Y.Z` tag. The tag starts the release workflow, which publishes the packages with a signed checksum file.
+
+After the release is published, run `task nix:release` and commit `nix/release.json`. Nix users stay on the previous release until that commit reaches `main`.
 
 `task release:snapshot` builds every package locally without signing or publishing anything.
 
